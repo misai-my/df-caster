@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delta Force — History</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace.css?v=414c23ab">
+  <style>
+    *{box-sizing:border-box;margin:0}
+    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:600px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px}
+    [hidden]{display:none!important}
+    button{border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+    button:hover{border-color:#64f4cf}button:focus-visible{outline:2px solid #64f4cf;outline-offset:2px}
+    #teams{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+    #teams button{min-height:52px;padding:6px 10px;border-bottom:4px solid var(--team);font-size:17px}
+    #teams button[aria-pressed=true]{background:#133c3d;border-color:var(--team)}
+    main{min-height:0;display:grid}
+    .panel{border:1px solid #244047;border-radius:14px;background:#08151b;padding:18px 20px;overflow:auto;min-height:0}
+    h2{font-size:1.6rem}h3{margin:20px 0 8px;font-size:1rem;color:#64f4cf}.nick{margin-top:2px;color:#a3bdbf;font-size:16px}
+    .quote{margin:16px 0 0;padding:14px 16px;border-radius:10px;background:#10282f;font-size:22px;font-weight:600;line-height:1.4}.quote small{display:block;margin-bottom:4px;color:#64f4cf;font-size:14px}
+    .title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}.title .nick{margin:0}.quote{margin-top:10px!important}
+    .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}.split h3{margin-top:16px}
+    #view p:not(.quote):not(.help):not(.nick),#view li{font-size:16px;line-height:1.5;color:#d7e6e2}#view ul{padding-left:20px}#view li+li{margin-top:5px}#view .check{color:#efcc61}
+    .round{min-width:0;padding:14px 16px 8px;border:1px solid #29454f;border-radius:10px;background:#0a1c23}.round table{margin-top:10px}.round th,.round td{padding:7px 6px;font-size:14.5px}.round th{font-size:13px}.round tr:last-child td{border-bottom:0}
+    .round header{display:flex;align-items:baseline;gap:10px}.round header b{font-size:1.5rem}.round header span{color:#a3bdbf;font-size:15px}.round header strong{margin-left:auto;font-size:1.5rem;font-variant-numeric:tabular-nums}.round header strong small{font-size:14px;font-weight:500;color:#a3bdbf}
+    .mix{display:flex;gap:2px;height:14px;margin:10px 0 8px;border-radius:4px;overflow:hidden}.mix i{min-width:2px}
+    .key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:#d7e6e2}.key i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px}.key b{font-variant-numeric:tabular-nums}
+    .met li b{color:#ecfff9}
+    #past li b,#players li b{color:#ecfff9}.past-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.past-grid article{padding:12px 14px;border:1px solid #29454f;border-left:5px solid var(--team);border-radius:10px;background:#0a1c23}.past-grid h4{margin-bottom:6px;font-size:18px}#past a,#players a{margin-left:4px;padding:4px;color:#64f4cf;font-size:14px}
+    .lineup{color:#64f4cf!important;font-size:16px}.intros em{grid-column:1/-1;font-style:normal;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+    .tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;align-items:start}
+    h3 small{margin-left:8px;font-size:14px;font-weight:500;color:#a3bdbf}
+    .charts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.charts figure{margin:0;padding:12px 14px;border:1px solid #29454f;border-radius:10px;background:#0a1c23}.charts figcaption{margin-bottom:8px;font-size:14px;font-weight:600}
+    #view .charts ul{display:grid;gap:5px;padding:0;list-style:none}#view .charts li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;margin:0;font-size:14px;line-height:1.3;color:#a3bdbf}.charts li b{font-weight:600}.charts .track{height:12px}.charts .track i{display:block;height:100%;border-radius:0 3px 3px 0;background:#3d6672}.charts em{min-width:58px;font-style:normal;font-variant-numeric:tabular-nums;text-align:right}.charts em small{display:inline-block;min-width:46px;font-size:12px;color:#a3bdbf}#view .charts .on{color:#ecfff9}.charts .on .track i{background:#64f4cf}
+    @media(max-width:1250px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .intros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.intros button{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:baseline;gap:2px 12px;padding:10px 14px;border-left:5px solid var(--team);text-align:left}.intros strong{font-size:18px}.intros small{font-size:14px;font-weight:500;color:#a3bdbf}.intros span{grid-column:1/-1;font-size:16px;font-weight:500;line-height:1.45;color:#d7e6e2}
+    .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    th,td{padding:9px 8px;border-bottom:1px solid #1d3a43;text-align:right;font-size:15px;white-space:nowrap}th{color:#a3bdbf;font-size:13px;font-weight:600}th:first-child,td:first-child{text-align:left}td:nth-child(2){font-weight:700}
+    tr.final td:first-child{color:#64f4cf;font-weight:600}.met{padding-left:20px;font-size:15px;line-height:1.5;color:#d7e6e2}.met li+li{margin-top:5px}tr.on td{background:#133c3d}tr.on td:first-child{font-weight:700}#compare tbody tr{cursor:pointer}#compare tbody tr:hover td{background:#10252b}#compare tbody tr.on:hover td{background:#133c3d}
+    #compare td{padding-top:4px;padding-bottom:4px}#compare td button{min-height:28px;padding:0 4px;border:0;background:none;font-size:15px}
+    .help{margin-top:8px;color:#a3bdbf;font-size:14px;line-height:1.5}
+    @media(max-width:1000px){body{display:block;height:auto;padding:10px 8px}body>*+*{margin-top:8px}main{display:block}.split{display:block}.tables,.intros,.charts,.past-grid{grid-template-columns:minmax(0,1fr)}.panel{padding:14px;overflow:visible}#teams{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:600px){th,td{padding:8px 5px;font-size:14px}.quote{font-size:20px}}
+  </style>
+</head>
+<body>
+<header class="workspace-header">
+      <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div class="eyebrow">History</div><h1>DELTA FORCE</h1></div></div>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="match" href="map.html#match">Match board</a><a data-page="rundown" href="rundown.html">Rundown</a><a data-page="talk" href="talk.html">Talking points</a><a data-page="history" aria-current="page" href="history.html">History</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
+    </header>
+<div id="teams" role="group" aria-label="Choose a team"></div>
+<main>
+  <section class="panel" id="view" tabindex="0" aria-live="polite" aria-label="History"></section>
+</main>
+<script src="workspace.js?v=29226bb6"></script>
+<script src="history-data.js?v=7106d541"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const VIEW_KEY = 'df-caster-history-view', TEAMS = [...TEAM_HISTORY.teams].sort((a, b) => a.tag.localeCompare(b.tag));
+  let view = {};
+  try { view = {...JSON.parse(localStorage.getItem(VIEW_KEY) || '{}')}; } catch {}
+  // Colours follow the squad board when the tag matches.
+  const colorOf = tag => { const squads = readSquadTeams(); return squads.find(squad => squad.name.toLowerCase() === tag.toLowerCase())?.color || SQUAD_COLORS[Math.max(0, DEFAULT_SQUADS.indexOf(tag))]; };
+  const chosen = () => { const id = decodeURIComponent(location.hash.slice(1)) || view.team; return id === 'opening' ? null : TEAMS.find(team => team.tag === id) || null; };
+  function figures(team) {
+    const [a, b] = team.rounds, sum = key => a[key] + b[key];
+    return {q1: a.total, q2: b.total, place: `${a.place}, ${b.place}`, total: sum('total'), kills: sum('kills'), stash: sum('stash'), assets: sum('assets'), decode: sum('decode'), played: sum('played')};
+  }
+  const table = (head, rows) => `<table><thead><tr>${head.map(item => `<th scope="col">${item}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+
+  const finalist = name => TEAMS.find(team => team.name === name);
+  // Full table of one lobby. The decode count shows only where the results screen gave it.
+  function lobbyHtml(round, number, team) {
+    const title = team ? '' : `<h3>Q${round + 1} Lobby ${number}</h3>`, lobby = TEAM_HISTORY.lobbies[round][number];
+    if (!lobby) return `<div>${title}<p class="help">This lobby's full table is not in the sheet yet.</p></div>`;
+    const counted = lobby[0].length === 7, none = round ? [] : TEAM_HISTORY.noData[number] || [], short = 6 - lobby.length - none.length;
+    const head = ['Team', 'Points', 'Kills', 'Assets', ...(counted ? ['Decodes'] : []), 'Decode pts', 'Stash'];
+    const rows = lobby.map(([name, ...cells]) => `<tr class="${name === team?.name ? 'on' : finalist(name) ? 'final' : ''}"><td>${escapeText(name)}</td>${cells.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('');
+    const notes = [none.length ? `${none.join(', ')}: no scores in the sheet.` : '', counted && lobby.length < 6 ? `The results screen lists ${lobby.length} teams.` : short > 0 ? `${short} more ${short === 1 ? 'team is' : 'teams are'} not listed in the sheet.` : ''].filter(Boolean).join(' ');
+    return `<div>${title}<div class="scroll">${table(head, rows)}</div>${notes ? `<p class="help">${escapeText(notes)}</p>` : ''}</div>`;
+  }
+  // Finalists that already shared a lobby.
+  function metHtml(team) {
+    const met = team.rounds.flatMap((mine, round) => TEAMS.filter(other => other !== team && other.rounds[round].lobby === mine.lobby).map(other => {
+      const theirs = other.rounds[round], ahead = parseInt(mine.place) < parseInt(theirs.place);
+      return `<li><b>${ahead ? 'Beat' : 'Behind'} ${escapeText(other.tag)}</b> in Q${round + 1}: ${mine.place} and ${theirs.place}, ${mine.total} to ${theirs.total} points</li>`;
+    }));
+    return met.length ? `<h3>Already met tonight's finalists</h3><ul class="met">${met.join('')}</ul>` : '';
+  }
+  // One qualifier round: place, points, and where the points came from.
+  const SOURCES = [['kills', 'Kills', '#ff7a90'], ['assets', 'Assets', '#5aa9ff'], ['decode', 'Decodes', '#efcc61']];
+  const roundHtml = (f, index, team) => `<article class="round"><header><b>${f.place}</b><span>Q${index + 1} Lobby ${f.lobby}, ${f.played} rounds</span><strong>${f.total} <small>points</small></strong></header>
+    <div class="mix" aria-hidden="true">${SOURCES.map(([key, , color]) => `<i style="flex:${f[key]};background:${color}"></i>`).join('')}</div>
+    <div class="key">${SOURCES.map(([key, name, color]) => `<span><i style="background:${color}"></i>${name} <b>${f[key]}</b></span>`).join('')}</div>
+    ${lobbyHtml(index, f.lobby, team)}</article>`;
+  // One brick a round from round 2. Q2 and UC's Q1 decodes come from the results screens, the other Q1 counts from decode points.
+  const decodesOf = (team, round) => {
+    const row = TEAM_HISTORY.lobbies[round][team.rounds[round].lobby]?.find(item => item[0] === team.name);
+    return row?.length === 7 ? row[4] : Math.floor(team.rounds[round].decode / 15);
+  };
+  function averages(team) {
+    const f = figures(team), decodes = decodesOf(team, 0) + decodesOf(team, 1), bricks = f.played - 2;
+    return {points: f.total / f.played, kills: f.kills / f.played, to40: Math.ceil(40 / (f.total / f.played)), brick: decodes / bricks * 100, decodes, bricks};
+  }
+  const CHARTS = [
+    ['points', 'Average points per round', a => a.points.toFixed(1)],
+    ['kills', 'Average kills per round', a => a.kills.toFixed(1)],
+    ['to40', 'Rounds to reach 40 (estimate)', a => `${a.to40} rounds`, true],
+    ['brick', 'MandelBrick % (rounds decoded)', a => `${Math.round(a.brick)}% <small>${a.decodes} of ${a.bricks}</small>`]
+  ];
+  // Best team first. The chosen team stands out, and on the Opening every bar is the same.
+  function chartsHtml(team) {
+    const all = TEAMS.map(item => [item, averages(item)]);
+    return `<h3>${team ? `How ${escapeText(team.tag)} compares` : 'How they compare'}</h3><div class="charts">${CHARTS.map(([key, title, label, low]) => {
+      const top = Math.max(...all.map(([, a]) => a[key]));
+      return `<figure><figcaption>${title}</figcaption><ul>${[...all].sort((a, b) => (low ? a[1][key] - b[1][key] : b[1][key] - a[1][key]) || b[1].points - a[1].points).map(([item, a]) => `<li class="${!team || item === team ? 'on' : ''}"><b>${item.tag}</b><span class="track"><i style="width:${a[key] / top * 100}%"></i></span><em>${label(a)}</em></li>`).join('')}</ul></figure>`;
+    }).join('')}</div><p class="help">From both qualifiers. Rounds to reach 40 uses each squad's average, because there are no round-by-round scores. The brick starts in round 2, so round 1 is left out of the %. Most Q1 rounds and decode counts still need checking.</p>`;
+  }
+  function compareHtml(team) {
+    const rows = TEAMS.map(item => [item, figures(item)]).sort((a, b) => b[1].total - a[1].total || b[1].kills - a[1].kills);
+    return `<h3>Tonight's six squads, both qualifiers together</h3><div class="scroll" id="compare">${table(['Team', 'Total', 'Q1', 'Q2', 'Places', 'Kills', 'Assets', 'Decode pts', 'Stash', 'Rounds'], rows.map(([item, f]) => `<tr class="${item === team ? 'on' : ''}" data-team="${item.tag}"><td><button type="button" id="row-${item.tag}" title="${escapeText(item.name)}">${item.tag}</button></td><td>${f.total}</td><td>${f.q1}</td><td>${f.q2}</td><td>${f.place}</td><td>${f.kills}</td><td>${f.assets}</td><td>${f.decode}</td><td>${f.stash.toFixed(2)}M</td><td>${f.played}</td></tr>`).join(''))}</div>
+      <p class="help">Check first: Q1 rounds played are confirmed only for UC. Decode points run slightly above 15 per decode, so ask officials why before explaining it.</p>`;
+  }
+  // Results from earlier tournaments: player, what they did, where it was read.
+  const pastList = (team, links = true) => `<ul>${team.past.map(([who, what, url]) => `<li><b>${escapeText(who)}:</b> ${escapeText(what)}${links ? ` <a href="${url}" target="_blank" rel="noopener" aria-label="Source for ${escapeText(who)}">Source</a>` : ''}</li>`).join('')}</ul>`;
+  const pastHtml = team => `<div id="past"><h3>Past tournaments</h3>${team.past.length ? `${pastList(team)}<p class="help">Matched by in-game name. Check with production before saying it on air.</p>` : '<p>No confirmed results found for this squad yet.</p>'}</div>`;
+  // Every squad's past results together, for the Opening.
+  function playersHtml() {
+    const known = TEAMS.filter(team => team.past.length), none = TEAMS.filter(team => !team.past.length);
+    return `<div id="players"><h3>Player history <small>Past Delta Force tournaments</small></h3><div class="past-grid">${known.map(team => `<article style="--team:${colorOf(team.tag)}"><h4>${escapeText(team.name)}</h4>${pastList(team, false)}</article>`).join('')}</div>
+      <p class="help">${none.length ? `No confirmed results found yet: ${none.map(team => escapeText(team.name)).join(', ')}. ` : ''}Matched by in-game name. Check with production before saying it on air.</p></div>`;
+  }
+  // One page per team, in reading order: what to say, the story, each qualifier with its lobby, then all six squads.
+  const teamHtml = team => `<div class="title"><h2>${escapeText(team.name)}</h2><p class="nick">${escapeText(team.nick)}</p></div><p class="lineup nick"><b>Lineup:</b> ${team.players.map(escapeText).join(', ')}</p>
+    <p class="quote"><small>Say on air</small>${escapeText(team.air)}</p>
+    <div class="split"><div id="story"><h3>Storyline</h3><ul>${team.story.map(item => `<li>${escapeText(item)}</li>`).join('')}</ul></div>
+      <div>${metHtml(team)}<h3>Rule to mention</h3><p>${escapeText(team.rule)}</p>${team.checks.map(item => `<h3>Confirm first</h3><p class="check">${escapeText(item)}</p>`).join('')}</div></div>
+    ${pastHtml(team)}${chartsHtml(team)}<h3>Their two qualifiers</h3><div class="tables">${team.rounds.map((f, index) => roundHtml(f, index, team)).join('')}</div>${compareHtml(team)}`;
+  // The start of the show: one line, then a short introduction for each squad.
+  const openingHtml = () => `<h2>Start the show</h2><p class="quote"><small>Say on air</small>${escapeText(TEAM_HISTORY.opening)}</p>
+    <h3>Then introduce the six squads <small>Tap one for its full story</small></h3><div class="intros">${TEAMS.map(team => `<button type="button" id="intro-${team.tag}" data-team="${team.tag}" style="--team:${colorOf(team.tag)}"><strong>${escapeText(team.name)}</strong><small>${escapeText(team.nick)}</small><em class="lineup">${team.players.map(escapeText).join(', ')}</em><span>${escapeText(team.air)}</span></button>`).join('')}</div>
+    ${playersHtml()}${chartsHtml()}`;
+
+  function render() {
+    const team = chosen();
+    view.team = team ? team.tag : 'opening';
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch {}
+    const focusId = document.activeElement?.id;
+    $('teams').innerHTML = [['opening', 'Opening', '#64f4cf'], ...TEAMS.map(item => [item.tag, item.tag, colorOf(item.tag)])].map(([id, name, color]) => `<button type="button" id="team-${id}" data-team="${id}" aria-pressed="${id === view.team}" style="--team:${color}">${name}</button>`).join('');
+    $('view').innerHTML = team ? teamHtml(team) : openingHtml();
+    if (focusId) document.getElementById(focusId)?.focus();
+  }
+  function choose(id) {
+    if (decodeURIComponent(location.hash.slice(1)) === id) return;
+    location.hash = id;
+  }
+  document.addEventListener('click', event => {
+    const target = event.target.closest('[data-team]');
+    if (target) choose(target.dataset.team);
+  });
+  // Left and right arrows change team.
+  document.addEventListener('keydown', event => {
+    const by = {ArrowRight: 1, ArrowLeft: -1}[event.key];
+    if (!by || event.ctrlKey || event.metaKey || event.altKey) return;
+    const ids = ['opening', ...TEAMS.map(team => team.tag)], next = ids[ids.indexOf(view.team) + by];
+    if (next) choose(next);
+  });
+  window.addEventListener('hashchange', () => { render(); $('view').scrollTop = 0; });
+  render();
+</script>
+</body>
+</html>

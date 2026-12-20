@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delta Force — Weapons</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="workspace.css?v=414c23ab">
+  <style>
+    *{box-sizing:border-box;margin:0}
+    body{color:#ecfff9;padding:10px 12px;height:100dvh;min-height:560px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px}
+    .field,.select{width:100%;min-height:42px;padding:0 14px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#ecfff9;font:inherit;font-size:.95rem}
+    .field:focus,.select:focus{outline:2px solid #64f4cf;outline-offset:1px}
+    .controls{display:flex;gap:8px;align-items:center}
+    .controls .field{flex:1 1 180px}.controls .select{width:210px}
+    .wrapper{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);gap:8px;min-height:0}
+    .panel{border:1px solid #244047;border-radius:14px;background:#08151b;padding:12px;overflow:auto;min-height:0}
+    .weapon-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;align-content:start;grid-auto-rows:max-content}
+    .weapon-list p{grid-column:1/-1;padding:12px;color:#a3bdbf}
+    @media(max-width:1000px){
+      body{height:auto;padding:10px 8px;display:block}
+      body>*+*{margin-top:8px}
+      .controls{flex-wrap:wrap}.controls .chip-row{width:100%;order:3}
+      .wrapper{display:flex;flex-direction:column-reverse}
+      .panel{overflow:visible}
+      .weapon-list{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+      .weapon-sheet{grid-template-columns:minmax(0,1fr)}
+    }
+  </style>
+</head>
+<body>
+<header class="topbar workspace-header">
+      <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div class="eyebrow">Weapons</div><h1>DELTA FORCE</h1></div></div>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="match" href="map.html#match">Match board</a><a data-page="rundown" href="rundown.html">Rundown</a><a data-page="talk" href="talk.html">Talking points</a><a data-page="history" href="history.html">History</a><a data-page="operators" href="operator.html#operators">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html" aria-current="page">Weapons</a></nav>
+    </header>
+<div class="controls">
+  <div class="chip-row" id="types" role="group" aria-label="Weapon type"></div>
+  <input class="field" id="search" type="search" placeholder="Search name or ammo" aria-label="Search weapons">
+  <button type="button" class="shape-switch" id="silhouettes" aria-pressed="false">White silhouettes</button>
+  <select class="select" id="sort" aria-label="Sort weapons"><option value="default">Sort: type, then name</option><option value="name">Name</option><option value="0">Operations damage</option><option value="2">Fire rate</option><option value="3">Magazine size</option></select>
+</div>
+<main class="wrapper">
+  <section class="panel" aria-label="Weapons"><div class="weapon-list" id="weaponList"></div></section>
+  <section class="panel" id="weaponDetail" aria-live="polite"></section>
+</main>
+<p class="data-note" id="source"></p>
+<script src="workspace.js?v=29226bb6"></script>
+<script src="weapons-data.js?v=20ef8acb"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  let type = 'All';
+  let selected = WEAPONS.find(w => w.id === new URLSearchParams(location.search).get('id')) || WEAPONS[0];
+
+  function renderList() {
+    const query = $('search').value.trim().toLowerCase();
+    const sort = $('sort').value;
+    const list = WEAPONS.filter(w => (type === 'All' || w.type === type) && `${w.full} ${w.ammo}`.toLowerCase().includes(query));
+    if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'en', {numeric: true}));
+    else if (sort !== 'default') list.sort((a, b) => b.ops[sort] - a.ops[sort]);
+    const note = w => sort === '2' ? `${w.ops[2]} rpm` : sort === '3' ? `${w.ops[3]} rounds` : `${w.ops[0]} dmg`;
+    $('types').innerHTML = weaponTypeChips(type);
+    const tile = w => weaponTile(w, w === selected, note(w));
+    $('weaponList').innerHTML = (sort === 'default' ? weaponGroups(list, tile) : list.map(tile).join('')) || '<p>No weapons match. Try another type or clear the search.</p>';
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-type],[data-weapon]');
+    if (!button) return;
+    if (button.dataset.type) {
+      type = button.dataset.type;
+      renderList();
+      document.querySelector(`[data-type="${type}"]`).focus();
+      return;
+    }
+    selected = WEAPONS.find(w => w.id === button.dataset.weapon);
+    document.querySelectorAll('.weapon-tile').forEach(tile => {
+      const on = tile === button;
+      tile.classList.toggle('active', on);
+      tile.setAttribute('aria-pressed', on);
+    });
+    $('weaponDetail').innerHTML = weaponSheet(selected);
+    if (matchMedia('(max-width:1000px)').matches) $('weaponDetail').scrollIntoView({block:'start'});
+  });
+  setupSilhouettes($('silhouettes'));
+  $('search').addEventListener('input', renderList);
+  $('sort').addEventListener('change', renderList);
+  $('source').innerHTML = WEAPON_SOURCE;
+  $('weaponDetail').innerHTML = weaponSheet(selected);
+  renderList();
+</script>
+</body>
+</html>

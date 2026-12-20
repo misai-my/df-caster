@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delta Force — Operators</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app/icon-192.png"><meta name="theme-color" content="#040c10"><script defer src="app.js?v=1edfe66a"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+    }
+
+    :root{
+      --bg:#030507;
+      --panel:rgba(0,255,200,.06);
+      --line:rgba(0,255,200,.22);
+      --line-soft:rgba(255,255,255,.10);
+      --ink:#f3fffb;
+      --muted:#9ed9ca;
+      --brand:#00ffc8;
+      --brand-soft:#7fffe6;
+      --green:#6dff8a;
+      --shadow:0 20px 60px rgba(0,0,0,.42);
+      --radius:18px;
+      --radius-lg:28px;
+      --max:1600px;
+
+      --assault:#ff3b63;
+      --engineer:#efcc61;
+      --recon:#21e6f5;
+      --support:#23e28f;
+    }
+
+    html,
+    body{
+      height:100%;
+      overflow:hidden;
+    }
+
+    html{
+      scroll-behavior:smooth;
+    }
+
+    body{
+      min-height:100dvh;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.38), rgba(0,0,0,.74)),
+        url('https://i.imgur.com/TytkDtb.png') no-repeat center center fixed;
+      background-size:cover;
+      overflow:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at top center, rgba(0,255,200,.16), transparent 32%),
+        linear-gradient(180deg, rgba(255,255,255,.02), rgba(0,0,0,.14));
+      z-index:0;
+    }
+
+    #preloader{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      gap:18px;
+      background:#000;
+      z-index:9999;
+      transition:opacity .35s ease, visibility .35s ease;
+    }
+
+    #preloader.hidden{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+
+    .loader{
+      width:66px;
+      height:66px;
+      border-radius:50%;
+      border:6px solid rgba(0,255,200,.18);
+      border-top-color:var(--brand);
+      animation:spin 1s linear infinite;
+      box-shadow:0 0 22px rgba(0,255,200,.18);
+    }
+
+    @keyframes spin{
+      from{transform:rotate(0deg);}
+      to{transform:rotate(360deg);}
+    }
+
+    .shell{
+      position:relative;
+      z-index:1;
+      max-width:var(--max);
+      margin:0 auto;
+      height:100dvh;
+      padding:18px 20px;
+      display:grid;
+      grid-template-rows:auto auto minmax(0,1fr);
+      gap:16px;
+      overflow:hidden;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:4px 0 14px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      min-height:0;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      min-width:0;
+    }
+
+    .brand img{
+      width:74px;
+      max-width:100%;
+      filter:drop-shadow(0 0 10px rgba(0,255,200,.35));
+      flex:0 0 auto;
+    }
+
+    .brand-copy{
+      min-width:0;
+    }
+
+    .eyebrow{
+      font-family:'Orbitron',sans-serif;
+      letter-spacing:2px;
+      font-size:11px;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin-bottom:5px;
+    }
+
+    .brand-copy h1{
+      font-family:'Orbitron',sans-serif;
+      font-size:clamp(1.8rem,3vw,3.3rem);
+      letter-spacing:4px;
+      line-height:1;
+      color:var(--brand);
+      text-shadow:0 0 12px rgba(0,255,200,.28), 0 0 24px rgba(0,255,200,.10);
+    }
+
+    .status-chip{
+      flex:0 0 auto;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 13px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(0,255,200,.08);
+      color:var(--brand-soft);
+      box-shadow:var(--shadow);
+      font-size:.84rem;
+      white-space:normal;
+      max-width:45%;
+      line-height:1.3;
+    }
+
+    .status-dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:var(--brand);
+      box-shadow:0 0 10px var(--brand);
+    }
+
+    .controls{
+      display:grid;
+      grid-template-columns:minmax(220px,1.15fr) minmax(170px,.52fr) auto;
+      gap:12px;
+      min-height:0;
+    }
+
+    .field,.select,.ghost-btn{
+      min-height:46px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(0,8,8,.66);
+      color:var(--ink);
+      box-shadow:var(--shadow);
+      font-size:.92rem;
+    }
+
+    .field,.select{
+      width:100%;
+      padding:0 15px;
+      outline:none;
+    }
+
+    .field::placeholder{
+      color:rgba(191,254,243,.48);
+    }
+
+    .field:focus,.select:focus{
+      border-color:var(--brand);
+      box-shadow:0 0 0 3px rgba(0,255,200,.10), var(--shadow);
+    }
+
+    .ghost-btn{
+      padding:0 16px;
+      font-weight:700;
+      color:var(--brand);
+      cursor:pointer;
+      transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .ghost-btn:hover{
+      transform:translateY(-1px);
+      border-color:var(--brand);
+      box-shadow:0 0 0 2px rgba(0,255,200,.08), var(--shadow);
+    }
+
+    .layout{
+      min-height:0;
+      display:grid;
+      grid-template-columns:390px minmax(0,1fr);
+      gap:18px;
+      overflow:hidden;
+    }
+
+    .panel{
+      background:linear-gradient(180deg, rgba(0,255,200,.05), rgba(0,255,200,.02));
+      border:1px solid var(--line);
+      border-radius:var(--radius-lg);
+      backdrop-filter:blur(10px);
+      box-shadow:var(--shadow);
+      min-height:0;
+    }
+
+    .list-panel{
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      overflow:hidden;
+    }
+
+    .results-bar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:0 4px 12px;
+      color:var(--muted);
+      font-size:.9rem;
+      border-bottom:1px solid rgba(255,255,255,.07);
+      margin-bottom:12px;
+      flex:0 0 auto;
+    }
+
+    .operator-list{
+      flex:1 1 auto;
+      min-height:0;
+      overflow:auto;
+      padding-right:4px;
+      display:grid;
+      gap:12px;
+      align-content:start;
+    }
+
+    .operator-list::-webkit-scrollbar,
+    .detail-root::-webkit-scrollbar{
+      width:10px;
+      height:10px;
+    }
+
+    .operator-list::-webkit-scrollbar-thumb,
+    .detail-root::-webkit-scrollbar-thumb{
+      background:rgba(0,255,200,.16);
+      border-radius:999px;
+    }
+
+    .operator-card{
+      display:grid;
+      grid-template-columns:82px minmax(0,1fr);
+      gap:12px;
+      align-items:center;
+      padding:11px;
+      border-radius:20px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(0,255,200,.045);
+      cursor:pointer;
+      transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+
+    .operator-card:hover,
+    .operator-card.active{
+      transform:translateY(-2px);
+      border-color:var(--role-color, var(--brand));
+      box-shadow:0 0 0 2px var(--role-border, rgba(0,255,200,.12)), 0 18px 38px rgba(0,0,0,.25);
+      background:rgba(0,255,200,.065);
+    }
+
+    .thumb{
+      width:82px;
+      height:82px;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(0,255,200,.14);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(0,255,200,.18), transparent 36%),
+        linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)),
+        #081418;
+      flex:0 0 auto;
+    }
+
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .thumb-placeholder{
+      width:100%;
+      height:100%;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      padding:8px;
+      font-family:'Orbitron',sans-serif;
+      font-size:.7rem;
+      color:#ddfff8;
+      text-transform:uppercase;
+      line-height:1.1;
+    }
+
+    .card-copy{
+      min-width:0;
+    }
+
+    .role-chip{
+      display:inline-flex;
+      align-items:center;
+      padding:4px 9px;
+      border-radius:999px;
+      font-size:.68rem;
+      letter-spacing:.8px;
+      text-transform:uppercase;
+      border:1px solid var(--role-border, rgba(0,255,200,.18));
+      background:var(--role-bg, rgba(0,255,200,.08));
+      color:var(--role-color, #c8fff5);
+      margin-bottom:8px;
+    }
+
+    .codename{
+      font-family:'Orbitron',sans-serif;
+      font-size:1rem;
+      line-height:1.15;
+      color:var(--ink);
+      text-transform:uppercase;
+      letter-spacing:1px;
+      word-break:break-word;
+    }
+
+    .realname{
+      margin-top:5px;
+      color:var(--green);
+      font-size:.84rem;
+      line-height:1.2;
+      word-break:break-word;
+    }
+
+    .detail-panel{
+      min-height:0;
+      overflow:hidden;
+    }
+
+    .detail-root{
+      height:100%;
+      min-height:0;
+      overflow:auto;
+    }
+
+    .detail-empty{
+      height:100%;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      padding:24px;
+      color:#d9fff9;
+    }
+
+    .detail-wrap{
+      position:relative;
+      padding:24px 26px;
+      min-height:100%;
+      overflow:hidden;
+    }
+
+    .detail-bg-art{
+      position:absolute;
+      top:10px;
+      right:12px;
+      width:min(46%, 440px);
+      max-height:320px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:flex-end;
+      pointer-events:none;
+      z-index:0;
+      opacity:.94;
+    }
+
+    .detail-bg-art img{
+      width:100%;
+      height:auto;
+      object-fit:contain;
+      display:block;
+      filter:drop-shadow(0 10px 28px rgba(0,0,0,.30));
+      opacity:.96;
+    }
+
+    .detail-header,
+    .separator,
+    .mini-chip-row,
+    .info-block{
+      position:relative;
+      z-index:1;
+    }
+
+    .detail-header{
+      display:grid;
+      grid-template-columns:96px minmax(0,1fr);
+      gap:16px;
+      align-items:center;
+      margin-bottom:12px;
+    }
+
+    .detail-thumb{
+      width:96px;
+      height:96px;
+      border-radius:20px;
+      overflow:hidden;
+      border:1px solid rgba(0,255,200,.16);
+      background:
+        radial-gradient(circle at 50% 18%, rgba(0,255,200,.18), transparent 36%),
+        linear-gradient(180deg, rgba(0,0,0,.10), rgba(0,0,0,.35)),
+        #081418;
+    }
+
+    .detail-thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+
+    .detail-title h2{
+      font-family:'Orbitron',sans-serif;
+      font-size:clamp(1.9rem,3vw,3.2rem);
+      line-height:1;
+      text-transform:uppercase;
+      color:#fff;
+      letter-spacing:1px;
+      margin-bottom:8px;
+      word-break:break-word;
+    }
+
+    .detail-title .name{
+      color:var(--green);
+      font-size:1.12rem;
+      line-height:1.25;
+      font-weight:600;
+    }
+
+    .separator{
+      height:1px;
+      background:rgba(255,255,255,.22);
+      margin:14px 0 16px;
+    }
+
+    .mini-chip-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:0 0 18px;
+    }
+
+    .mini-chip{
+      display:inline-flex;
+      align-items:center;
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:.72rem;
+      text-transform:uppercase;
+      letter-spacing:.7px;
+      border:1px solid rgba(0,255,200,.16);
+      background:rgba(0,255,200,.07);
+      color:#cbfff6;
+    }
+
+    .info-block{
+      padding:2px 0 14px;
+    }
+
+    .info-block + .info-block{
+      border-top:1px solid rgba(255,255,255,.18);
+      padding-top:16px;
+      margin-top:2px;
+    }
+
+    .position-row{
+      display:grid;
+      grid-template-columns:72px minmax(0,1fr);
+      gap:14px;
+      align-items:start;
+    }
+
+    .position-icon{
+      width:72px;
+      height:72px;
+      display:grid;
+      place-items:center;
+      border-radius:16px;
+      background:var(--role-bg, rgba(255,66,98,.06));
+      border:1px solid var(--role-border, rgba(255,66,98,.16));
+      overflow:hidden;
+    }
+
+    .position-icon img{
+      width:52px;
+      height:52px;
+      object-fit:contain;
+      display:block;
+      filter:drop-shadow(0 0 10px rgba(0,0,0,.12));
+    }
+
+    .position-fallback{
+      font-family:'Orbitron',sans-serif;
+      color:var(--role-color, #fff);
+      font-size:1.45rem;
+      text-transform:uppercase;
+    }
+
+    .position-label{
+      display:block;
+      font-family:'Orbitron',sans-serif;
+      color:var(--role-color, #fff);
+      font-size:1rem;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      margin-bottom:6px;
+    }
+
+    .position-title{
+      font-family:'Orbitron',sans-serif;
+      color:var(--role-color, #fff);
+      font-size:1.75rem;
+      line-height:1.1;
+      text-transform:capitalize;
+      margin-bottom:6px;
+    }
+
+    .desc{
+      color:#f0f5f5;
+      font-size:.98rem;
+      line-height:1.32;
+      opacity:.96;
+    }
+
+    .ability-title{
+      font-family:'Orbitron',sans-serif;
+      font-size:1.1rem;
+      line-height:1.18;
+      color:#fff;
+      margin-bottom:7px;
+    }
+
+    .info-block a{display:inline-block;margin-top:8px;color:var(--brand-soft);font-size:.8rem;}
+
+    [hidden]{display:none !important;}
+    .builder-view{grid-template-rows:auto minmax(0,1fr);}
+    .view-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0;}
+    .team-builder{overflow:auto;padding:22px;}
+    .builder-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:16px;margin-bottom:20px;}
+    .builder-toolbar label{flex:1;min-width:180px;}
+    .builder-label{display:block;color:var(--muted);font-size:.84rem;margin-bottom:7px;}
+    .builder-players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+    .builder-player{padding:18px;border:1px solid var(--line);border-radius:18px;background:rgba(0,8,8,.66);min-width:0;}
+    .builder-player .field{margin-bottom:14px;}
+    .builder-preview{display:flex;gap:12px;align-items:center;min-height:110px;margin-top:14px;}
+    .builder-preview img{width:74px;height:86px;object-fit:cover;border-radius:12px;}
+    .builder-preview p{font-size:.88rem;line-height:1.45;color:var(--muted);margin-top:6px;}
+    .comp-summary{margin-top:22px;border-top:1px solid var(--line);padding-top:20px;}
+    .comp-summary h2{font-family:Orbitron,sans-serif;font-size:1.3rem;margin-bottom:12px;}
+    .comp-summary h3{font-size:1rem;color:var(--brand-soft);margin-bottom:9px;}
+    .comp-columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:20px 0;}
+    .comp-summary p,.comp-summary li{line-height:1.6;}
+    .comp-summary ul{padding-left:20px;}
+    .comp-summary li + li{margin-top:8px;}
+    .caster-line{padding:18px;border-left:3px solid var(--brand);background:rgba(0,255,200,.06);margin:12px 0;white-space:pre-wrap;}
+    .builder-feedback{display:inline-block;margin-left:12px;font-size:.84rem;color:var(--muted);}
+    @media(max-width:760px){
+      .builder-players,.comp-columns{grid-template-columns:1fr;}
+      .team-builder{padding:16px;}
+      .topbar{flex-wrap:wrap;}
+      .view-link{min-height:40px;}
+    }
+
+    .squad-board{overflow:auto;padding:22px;}
+    .squad-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+    .squad-head,.squad-row>summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto 20px;align-items:center;gap:14px;padding:0 16px 0 12px;}
+    .squad-head{background:#12543d;color:#c6f0dd;font-weight:600;font-size:.9rem;min-height:40px;border-left:8px solid transparent;}
+    .squad-row{border-bottom:1px solid rgba(255,255,255,.16);background:rgba(8,14,17,.8);border-left:8px solid var(--team);}
+    .squad-row>summary{min-height:66px;cursor:pointer;list-style:none;}
+    .squad-row>summary::-webkit-details-marker{display:none;}
+    .squad-row>summary:hover{background:rgba(255,255,255,.05);}
+    .squad-row>summary:focus-visible{outline:2px solid var(--brand);outline-offset:-2px;}
+    .squad-row>summary::after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);}
+    .squad-row[open]>summary::after{transform:rotate(225deg);}
+    .squad-no{color:var(--muted);}
+    .squad-tag{font-size:1.25rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .squad-faces{display:flex;gap:10px;}
+    .squad-face{width:46px;height:54px;border-radius:6px;overflow:hidden;background:#15242a;display:grid;place-items:center;color:var(--muted);font-size:.7rem;font-weight:600;position:relative;flex-shrink:0;}
+    .squad-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;}
+    .squad-face.large{width:74px;height:86px;border-radius:10px;font-size:.85rem;}
+    .squad-info{padding:6px 16px 20px;}
+    .squad-edit{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px;}
+    .squad-edit label{min-width:130px;}
+    .squad-edit input[type=color]{width:64px;height:46px;padding:4px;background:#061013;border:1px solid var(--line);border-radius:12px;cursor:pointer;}
+    .squad-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}
+    .squad-op .field,.squad-op .select{margin-bottom:10px;}
+    .squad-op-head{display:flex;gap:12px;align-items:center;margin:6px 0 12px;}
+    .squad-op-head h3{font-size:1.15rem;}
+    .squad-op-head p{font-size:.86rem;color:var(--muted);margin-top:3px;}
+    .squad-op-head .squad-role{color:var(--role-color);font-weight:600;}
+    .squad-job{line-height:1.5;margin-bottom:12px;}
+    .squad-op dl{display:grid;gap:14px;}
+    .squad-op dt{font-weight:600;}
+    .squad-op dt span{display:block;font-size:.76rem;font-weight:500;color:var(--muted);}
+    .squad-op dd{margin:3px 0 0;font-size:.92rem;line-height:1.45;color:#d7e6e2;}
+    @media(max-width:760px){
+      .squad-board{padding:12px;}
+      .squad-ops{grid-template-columns:1fr;}
+      .squad-head,.squad-row>summary{grid-template-columns:18px minmax(0,1fr) auto 12px;gap:10px;padding:0 12px 0 8px;}
+      .squad-face{width:40px;height:48px;}
+      .squad-faces{gap:6px;}
+    }
+
+    .ability-desc{
+      color:#f2f2f2;
+      font-size:.98rem;
+      line-height:1.3;
+      opacity:.94;
+    }
+
+    .empty-state,.error-state{
+      padding:24px;
+      text-align:center;
+      color:#d9fff9;
+      border:1px dashed rgba(0,255,200,.24);
+      border-radius:20px;
+      background:rgba(0,255,200,.03);
+    }
+
+    /* Page frame: fixed to the screen on desktop, normal scrolling on small screens. */
+    .shell{max-width:none;padding:10px 12px;gap:8px;}
+    .panel{border-radius:14px;box-shadow:none;}
+    .field,.select,.ghost-btn{min-height:42px;border-radius:10px;box-shadow:none;}
+    .controls{grid-template-columns:minmax(200px,1fr) 200px auto auto auto;gap:8px;align-items:center;}
+    #resultsText{color:var(--muted);font-size:.86rem;white-space:nowrap;padding:0 6px;}
+    .team-builder,.squad-board{padding:12px;}
+
+    /* Operators: portrait grid beside the details. */
+    .layout{grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:8px;}
+    .list-panel{padding:10px;}
+    .operator-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:2px;}
+    .op-tile{display:block;width:100%;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-bottom:3px solid var(--role-color,var(--brand));border-radius:10px;background:#081418;color:var(--ink);font:600 .82rem Inter,system-ui,sans-serif;cursor:pointer;text-align:center;}
+    .op-tile:hover{border-color:var(--role-color,var(--brand));background:#10252b;}
+    .op-tile:focus-visible,.op-pick:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+    .op-tile.active{border-color:var(--role-color,var(--brand));box-shadow:0 0 0 2px var(--role-color,var(--brand));}
+    .op-tile-img{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:3/4;color:var(--muted);font-size:.75rem;}
+    .op-tile-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;}
+    .op-tile-name{display:block;padding:5px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .operator-list .empty-state{grid-column:1/-1;}
+    .detail-wrap{padding:16px 18px;}
+    .detail-header{grid-template-columns:72px minmax(0,1fr);gap:14px;margin-bottom:10px;}
+    .detail-thumb{width:72px;height:84px;border-radius:12px;}
+    .detail-thumb{position:relative;}
+    .detail-thumb img{position:absolute;inset:0;object-position:top;}
+    .detail-title h2{font-size:clamp(1.5rem,2.2vw,2.3rem);}
+    .detail-title .name{font-size:1rem;}
+    .detail-bg-art{width:min(40%,360px);max-height:100px;overflow:hidden;opacity:.6;}
+    .separator{margin:10px 0 12px;}
+    .mini-chip-row{margin-bottom:12px;}
+    .ability-grid{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;padding-bottom:14px;}
+    .ability-grid .ability-title{font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:1.05rem;margin-bottom:4px;}
+    .ability-grid .ability-title span{display:block;font-size:.76rem;font-weight:500;color:var(--muted);margin-bottom:2px;}
+    .ability-grid + .info-block{border-top:1px solid rgba(255,255,255,.18);padding-top:14px;}
+    .position-row{grid-template-columns:48px minmax(0,1fr);}
+    .position-icon{width:48px;height:48px;border-radius:10px;}
+    .position-icon img{width:34px;height:34px;}
+    .position-title{font-size:1.2rem;}
+
+    /* Operator slot button and the pop-up portrait grid. */
+    .op-pick{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:rgba(0,8,8,.66);color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+    .op-pick:hover{border-color:var(--brand);background:#0b2026;}
+    .op-pick strong{display:block;}
+    .op-pick small{display:block;font-size:.8rem;color:var(--role-color,var(--muted));margin-top:2px;}
+    .op-pick-action{margin-left:auto;padding-right:6px;font-size:.8rem;font-weight:600;color:var(--brand);}
+    #operatorPicker{margin:auto;width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #31515b;border-radius:14px;background:#07161b;color:var(--ink);}
+    #operatorPicker[open]{display:flex;flex-direction:column;}
+    #operatorPicker::backdrop{background:rgba(0,0,0,.72);}
+    .picker-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #244047;}
+    .picker-head h2{font-size:1.05rem;margin-right:auto;}
+    .picker-roles{display:flex;flex-wrap:wrap;gap:6px;width:100%;}
+    .picker-head button{min-height:40px;padding:0 13px;border:1px solid #31515b;border-radius:10px;background:#0a1c23;color:#b7d6d4;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;}
+    .picker-head button:hover{border-color:#64f4cf;}
+    .picker-head button[aria-pressed=true]{background:#133c3d;border-color:#64f4cf;color:#64f4cf;}
+    .picker-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;padding:12px;overflow:auto;grid-auto-rows:max-content;}
+
+    /* Team builder: shorter player cards so six fit on one screen. */
+    .builder-toolbar{gap:10px;margin-bottom:10px;}
+    .builder-label{margin-bottom:5px;}
+    .builder-players{gap:10px;}
+    .builder-player{padding:12px;border-radius:12px;}
+    .builder-player .field{margin-bottom:10px;}
+    .builder-preview{min-height:42px;margin-top:8px;align-items:flex-start;}
+    .builder-preview p{margin:0;}
+    .comp-summary{margin-top:14px;padding-top:14px;}
+
+    /* Squad board: portraits sit right beside the tag. */
+    .squad-toolbar{margin-bottom:10px;}
+    .squad-head,.squad-row>summary{grid-template-columns:34px minmax(90px,max-content) max-content minmax(0,1fr) 20px;}
+    .squad-clear{justify-self:start;}
+    .squad-clear{min-height:36px;padding:0 12px;border:1px solid #31515b;border-radius:8px;background:#0a1c23;color:#b7d6d4;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;}
+    .squad-clear:hover{border-color:#64f4cf;color:#ecfff9;}
+    .squad-clear:focus-visible{outline:2px solid #64f4cf;outline-offset:2px;}
+    #squadClearAll:disabled{opacity:.45;cursor:default;}
+    .squad-cleared{display:inline-flex;align-items:center;gap:10px;font-size:.9rem;color:#d7e6e2;}
+    .squad-head span:nth-child(2),.squad-tag{width:96px;}
+    .squad-op .op-pick{margin-bottom:10px;}
+
+    @media(max-width:1100px){
+      html,body{height:auto;overflow:visible;}
+      .shell,.shell.builder-view{display:block;height:auto;overflow:visible;}
+      .shell>*+*{margin-top:8px;}
+      .layout{grid-template-columns:minmax(0,1fr);overflow:visible;}
+      .list-panel,.detail-panel,.team-builder,.squad-board{overflow:visible;}
+      .operator-list{grid-template-columns:repeat(9,minmax(0,1fr));overflow:visible;}
+      .detail-root{height:auto;overflow:visible;}
+    }
+    @media(max-width:850px){
+      .shell{padding:10px 8px;}
+      .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+      #searchInput{grid-column:1/3;}
+      #resultsText{display:none;}
+      .controls .status-chip{grid-column:1/3;border:0;background:none;padding:0 4px;}
+      .detail-wrap{padding:12px;}
+      .picker-grid{grid-template-columns:repeat(6,minmax(0,1fr));}
+      .squad-head span:nth-child(2),.squad-tag{width:76px;}
+      .squad-head,.squad-row>summary{grid-template-columns:18px max-content max-content minmax(0,1fr) 12px;gap:8px;}
+      .squad-clear{padding:0 8px;font-size:12px;}
+    }
+    @media(max-width:600px){
+      .list-panel{padding:8px;}
+      .operator-list{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0;}
+      .op-tile{font-size:.64rem;border-radius:8px;}
+      .op-tile-name{padding:4px 0;}
+      .detail-bg-art{display:none;}
+      .ability-grid{grid-template-columns:1fr;gap:12px;}
+      .builder-toolbar label{min-width:130px;}
+      .builder-toolbar label:first-child{flex-basis:100%;}
+      .picker-grid{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;}
+      .picker-grid .op-tile{font-size:.76rem;}
+    }
+</style>
+<link rel="stylesheet" href="comp-read.css?v=a8623b7c">
+<link rel="stylesheet" href="workspace.css?v=414c23ab">
+</head>
+<body>
+  <div id="preloader">
+    <div class="loader"></div>
+    <p style="font-family:'Orbitron',sans-serif; letter-spacing:2px; color:#00ffc8;">Loading Operator Database...</p>
+  </div>
+
+  <main class="shell">
+    <header class="topbar workspace-header">
+      <div class="brand"><img src="https://i.imgur.com/LtMzKj2.png" alt="Delta Force Logo"><div class="brand-copy"><div id="workspacePage" class="eyebrow">Operators</div><h1>DELTA FORCE</h1></div></div>
+      <nav class="workspace-nav" aria-label="Caster pages"><a data-page="home" href="index.html">Home</a><a data-page="match" href="map.html#match">Match board</a><a data-page="rundown" href="rundown.html">Rundown</a><a data-page="talk" href="talk.html">Talking points</a><a data-page="history" href="history.html">History</a><a data-page="operators" href="operator.html#operators" aria-current="page">Operators</a><a data-page="builder" href="operator.html#team-builder">Team builder</a><a data-page="squads" href="operator.html#squads">Squad board</a><a data-page="plotter" href="map.html#plotter">Rotation plotter</a><a data-page="maps" href="map.html#map-view">Map viewer</a><a data-page="mechanics" href="mechanics.html">Mechanics</a><a data-page="weapons" href="weapon.html">Weapons</a></nav>
+    </header>
+
+    <section id="operatorControls" class="controls">
+      <input id="searchInput" class="field" type="text" placeholder="Search codename, real name, or role..." />
+      <select id="roleFilter" class="select">
+        <option value="all">All roles</option>
+      </select>
+      <button id="refreshBtn" class="ghost-btn" type="button">Refresh Data</button>
+      <div id="resultsText">Loading operators...</div>
+      <div class="status-chip"><span class="status-dot"></span><span id="dbStatus">Connecting to operator database...</span></div>
+    </section>
+
+    <section id="operatorLayout" class="layout">
+      <aside class="panel list-panel">
+        <div id="operatorList" class="operator-list"></div>
+      </aside>
+
+      <section class="panel detail-panel">
+        <div id="detailRoot" class="detail-root detail-empty">Waiting for operator data...</div>
+      </section>
+    </section>
+    <section id="teamBuilder" class="panel team-builder" aria-label="Team builder" hidden>
+      <div class="builder-toolbar">
+        <label><span class="builder-label">Team name</span><input id="compTeamName" class="field" maxlength="80" placeholder="Team name (optional)"></label>
+        <label><span class="builder-label">Team size</span><select id="compSize" class="select"><option value="3">3 operators</option><option value="6">6 operators</option></select></label>
+        <label><span class="builder-label">Game mode</span><select id="compMode" class="select"><option value="operations">Operations</option><option value="warfare">Warfare</option><option value="detonation">Detonation</option></select></label>
+      </div>
+      <div class="builder-players" id="builderPlayers"></div>
+      <div id="compSummary" class="comp-summary" aria-live="polite"></div>
+    </section>
+    <section id="squadBoard" class="panel squad-board" aria-label="Squad board" hidden>
+      <div class="squad-toolbar">
+        <button id="squadEdit" class="ghost-btn" type="button">Edit squads</button>
+        <button id="squadToggle" class="ghost-btn" type="button">Open all</button>
+        <button id="squadAdd" class="ghost-btn" type="button" hidden>Add squad</button>
+        <button id="squadClearAll" class="ghost-btn" type="button">Clear all operators</button>
+        <span id="squadCleared" class="squad-cleared" role="status" hidden><span></span><button id="squadUndo" class="ghost-btn" type="button">Undo</button></span>
+      </div>
+      <div class="squad-head"><span>No.</span><span>Squad</span><span>Operators</span><span></span><span></span></div>
+      <div id="squadRows"></div>
+    </section>
+    <dialog id="operatorPicker" aria-labelledby="pickerTitle">
+      <div class="picker-head">
+        <h2 id="pickerTitle">Choose an operator</h2>
+        <button id="pickerClear" type="button">Clear slot</button>
+        <button id="pickerClose" type="button">Close</button>
+        <div class="picker-roles" id="pickerRoles"></div>
+      </div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </dialog>
+  </main>
+
+  <script src="workspace.js?v=29226bb6"></script>
+  <script src="operators-data.js?v=4df1a7e0"></script>
+  <script src="comp-read.js?v=db74d0db"></script>
+  <script>
+    const SUPABASE_URL = 'https://cfocwrjlsuqdpwisvvbm.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmb2N3cmpsc3VxZHB3aXN2dmJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0Njk5MTQsImV4cCI6MjA5MTA0NTkxNH0._fV9yPZHX26kpcRuvwX56sjo5Jnv-6LQRS4HjMW8ecQ';
+    const TABLE_NAME = 'operator';
+    const REST_URL = `${SUPABASE_URL}/rest/v1/${TABLE_NAME}?select=*`;
+
+
+    const OPERATOR_IMAGE_BASES = [
+      './assets/img/operators',
+      'assets/img/operators',
+      '/assets/img/operators'
+    ];
+
+    const OPERATOR_BG_IMAGE_BASES = [
+      './assets/img/operator_bg',
+      'assets/img/operator_bg',
+      '/assets/img/operator_bg'
+    ];
+
+    const ROLE_IMAGE_BASES = [
+      './assets/img/role',
+      'assets/img/role',
+      '/assets/img/role'
+    ];
+
+    const KNOWN_OPERATOR_SLUGS = [
+      'd-wolf',
+      'shepherd',
+      'luna',
+      'stinger',
+      'vyron',
+      'hackclaw',
+      'uluru',
+      'sineva',
+      'toxik',
+      'nox',
+      'tempest',
+      'vlinder',
+      'gizmo',
+      'raptor',
+      'morse',
+      'n-two',
+      'rover',
+      'martelo'
+    ];
+
+    const KNOWN_ROLE_SLUGS = [
+      'assault',
+      'support',
+      'engineer',
+      'recon'
+    ];
+
+    const ROLE_ANALYSIS = {
+      assault: "In tournament play, Assault operators are your frontline tempo setters. They thrive in fast breaks, opening duels, and pressure-heavy executes, making them ideal for teams that want to force space early and take control of fights before the enemy can stabilize.",
+      engineer: "In esports, Engineer operators bring structure and utility value. They are strongest in disciplined setups, defensive holds, and vehicle or objective-heavy situations, giving teams more staying power, better area control, and stronger answers to drawn-out engagements.",
+      recon: "For competitive play, Recon operators are all about information advantage. They help teams scout rotations, confirm enemy positioning, and make cleaner macro decisions, which is especially valuable for coordinated squads that win through preparation and map awareness.",
+      support: "In tournaments, Support operators are the backbone of team consistency. They keep squads in fighting shape during extended skirmishes, improve recovery between trades, and add stability in messy situations, making them essential for teams that rely on endurance and coordinated resets."
+    };
+
+    const PLACEHOLDER_TEXT = 'Description placeholder — to be added later.';
+
+
+    const TEAM_SIZES = [3, 6];
+    // Six slots are always kept, so switching down to 3 does not lose players 4–6.
+    const comp = {teamName:'', mode:'operations', size:3, players:Array.from({length:6}, () => ({name:'', operator:''}))};
+    const activePlayers = () => comp.players.slice(0, comp.size);
+    try {
+      const saved = JSON.parse(localStorage.getItem('df-caster-team') || 'null');
+      if (saved && Array.isArray(saved.players)) {
+        comp.teamName = safeText(saved.teamName).slice(0,80);
+        comp.mode = ['operations','warfare','detonation'].includes(saved.mode) ? saved.mode : 'operations';
+        comp.size = TEAM_SIZES.includes(saved.size) ? saved.size : 3;
+        comp.players = comp.players.map((_, index) => {
+          const player = saved.players[index];
+          return {name:safeText(player?.name).slice(0,60), operator:player?.operator ? toOperatorSlug(player.operator) : ''};
+        });
+      }
+    } catch (error) { console.warn('Saved team could not be read:', error.message); }
+
+    function setBuilderView() {
+      const page = {'#team-builder':'builder', '#squads':'squads'}[location.hash] || 'operators';
+      const title = {builder:'Team builder', squads:'Squad board', operators:'Operators'}[page];
+      document.querySelector('.shell').classList.toggle('builder-view', page !== 'operators');
+      document.getElementById('operatorControls').hidden = page !== 'operators';
+      document.getElementById('operatorLayout').hidden = page !== 'operators';
+      document.getElementById('teamBuilder').hidden = page !== 'builder';
+      document.getElementById('squadBoard').hidden = page !== 'squads';
+      document.getElementById('workspacePage').textContent = title;
+      document.title = `Delta Force — ${title}`;
+      document.querySelectorAll('.workspace-nav [data-page]').forEach(link => {
+        if(link.dataset.page === page) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    function populateTeamBuilder() {
+      document.getElementById('compTeamName').value = comp.teamName;
+      document.getElementById('compMode').value = comp.mode;
+      document.getElementById('compSize').value = String(comp.size);
+      document.getElementById('builderPlayers').innerHTML = activePlayers().map((player,index) => `
+        <div class="builder-player">
+          <label><span class="builder-label">Player ${index+1}</span><input class="field" id="compPlayer${index}" data-player="${index}" maxlength="60" placeholder="Player name (optional)" value="${escapeHtml(player.name)}"></label>
+          ${operatorPick(player.operator, `compOperator${index}`, `data-operator="${index}"`)}
+          <div class="builder-preview" id="compPreview${index}"></div>
+        </div>
+      `).join('');
+      renderComposition();
+    }
+
+    function selectedComposition() {
+      return activePlayers().map((player,index) => {
+        const op = state.all.find(item => item.imageKey === player.operator);
+        if (!op) return null;
+        const profile = COMP_PROFILES[op.imageKey] || {tags:[], job:`provides ${op.role.toLowerCase()} utility`};
+        // Rover's darts heal limb injuries only in Operations.
+        const tags = profile.tags.filter(tag => !(op.imageKey === 'rover' && tag === 'healing' && comp.mode !== 'operations'));
+        return {op, tags, job:profile.job, player:player.name || `Player ${index+1}`};
+      });
+    }
+
+    function buildCompositionNotes(picks) {
+      const isTrio = picks.length === 3;
+      const unit = isTrio ? 'trio' : 'team';
+      const first = tag => picks.find(pick => pick.tags.includes(tag));
+      const name = pick => pick.op.codename;
+      const strengths = [];
+      const watchpoints = [];
+      const info = first('info');
+      const entry = first('entry');
+      const recovery = first('rescue') || first('healing');
+      const smoke = first('smoke');
+      const hold = first('denial') || first('cover');
+      if (!isTrio) {
+        // With six picks, credit every operator who covers a job.
+        const covers = (label, ...tags) => {
+          const names = [...new Set(picks.filter(pick => tags.some(tag => pick.tags.includes(tag))).map(name))];
+          if (names.length) strengths.push(`${label}: ${names.join(', ')}.`);
+        };
+        covers('Information', 'info');
+        covers('Entry pressure', 'entry');
+        covers('Rescue and recovery', 'rescue', 'healing');
+        covers('Cover and area denial', 'denial', 'cover');
+        covers('Smoke', 'smoke');
+        covers('Ally buffs', 'buff');
+      } else {
+        if (info) strengths.push(`${name(info)} gives the trio an information tool to check a route before committing.`);
+        if (entry) strengths.push(`${name(entry)} supplies a way to initiate pressure and contest an opening.`);
+        if (recovery) strengths.push(`${name(recovery)} adds ${recovery.tags.includes('rescue') ? 'rescue' : 'limb-recovery'} utility for a reset after a trade.`);
+        if (hold) strengths.push(`${name(hold)} helps secure space with ${hold.tags.includes('cover') ? 'protective cover' : 'area denial'}.`);
+        if (smoke) strengths.push(`${name(smoke)} can obscure sightlines for movement${recovery ? ' or a recovery attempt' : ''}.`);
+        if (first('buff')) strengths.push('Toxik can improve allied weapon handling during a coordinated engagement.');
+      }
+      if (!info) watchpoints.push('Information depends more heavily on sound, sightlines and teammate callouts. Watch the first unscouted corner.');
+      if (!recovery) watchpoints.push('The selected kits offer limited dedicated recovery utility. A failed trade can make the reset costly.');
+      if (!smoke) watchpoints.push('There is no dedicated smoke tool in these picks. Crossings need cover, timing or suppression.');
+      if (!entry) watchpoints.push(`The ${unit} leans toward setup and response. Watch who converts its utility into the first forward move.`);
+      if (!hold) watchpoints.push(`Once space is won, the ${unit} has fewer cover or area-denial tools to protect it.`);
+      const repeated = [...new Set(picks.filter((pick,index) => picks.findIndex(other => other.op.imageKey === pick.op.imageKey) !== index).map(pick => pick.op.codename))];
+      if (repeated.length) watchpoints.push(`Repeated ${repeated.join(' / ')} picks concentrate similar tools. Watch utility overlap and the gaps left elsewhere.`);
+      if (!watchpoints.length) watchpoints.push('The kits cover several needs. Watch utility timing and spacing when more than one player is committed to the same fight.');
+      const opener = info || hold || picks[0];
+      const follow = picks.find(pick => pick !== opener && pick.tags.includes('entry')) || picks.find(pick => pick !== opener);
+      const reserves = picks.filter(pick => pick !== opener && pick !== follow);
+      const many = Math.ceil(picks.length / 2);
+      const modeReads = {
+        operations:'Preserve a reset route and utility for third-party pressure or extraction.',
+        warfare:'Time the push around the objective and the next reinforcement wave.',
+        detonation:'Time the utility sequence around the execute or retake.'
+      };
+      const plan = `${opener.player} on ${name(opener)} ${opener.job}. ${follow.player} on ${name(follow)} follows with their own utility, while ${reserves.map(pick => `${pick.player} on ${name(pick)} ${pick.job}`).join('; ')}. ${modeReads[comp.mode]}`;
+      const identity = compIdentity(picks.map(pick => pick.tags));
+      const cast = `${comp.teamName || `This ${unit}`} brings ${picks.map(name).join(', ')} — ${identity}. ${info && entry ? `Watch ${name(info)} set the read before ${name(entry)} commits.` : `Watch how ${name(opener)} sets the opening for the next player.`} ${watchpoints[0]}`;
+      return {strengths,watchpoints,plan,cast};
+    }
+
+    // The Team builder's full read. The Squad and Match boards use comp-read.js.
+    function compositionReadHtml(notes, unit) {
+      return `<div class="comp-columns">
+          <section><h3>Strengths</h3><ul>${notes.strengths.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul></section>
+          <section><h3>Watchpoints</h3><ul>${notes.watchpoints.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul></section>
+        </div>
+        <h3>How the ${unit} can play</h3><p>${escapeHtml(notes.plan)}</p>
+        <h3 style="margin-top:20px">Ready to cast</h3><p class="caster-line">${escapeHtml(notes.cast)}</p>`;
+    }
+
+    function compositionReadText(title, mode, picks, notes, unit) {
+      return `${title} (${mode})\n${picks.map(pick => `${pick.player} — ${pick.op.codename}`).join('\n')}\n\nStrengths\n${notes.strengths.join('\n')}\n\nWatchpoints\n${notes.watchpoints.join('\n')}\n\nHow the ${unit} can play\n${notes.plan}\n\nReady to cast\n${notes.cast}`;
+    }
+
+    function renderComposition() {
+      const picks = selectedComposition();
+      picks.forEach((pick,index) => {
+        document.getElementById(`compPreview${index}`).innerHTML = pick ? `<p>${escapeHtml(pick.job.charAt(0).toUpperCase() + pick.job.slice(1))}.</p>` : '';
+      });
+      const target = document.getElementById('compSummary');
+      if (picks.some(pick => !pick)) {
+        target.innerHTML = `<p>${picks.filter(Boolean).length} of ${comp.size} operators selected. Fill every slot to generate casting notes.</p>`;
+        return;
+      }
+      const notes = buildCompositionNotes(picks);
+      const unit = comp.size === 3 ? 'trio' : 'team';
+      const title = comp.teamName || (comp.size === 3 ? 'Three-player composition' : 'Six-player composition');
+      target.innerHTML = `
+        <h2>${escapeHtml(title)}</h2>
+        <p>${escapeHtml(comp.mode.charAt(0).toUpperCase()+comp.mode.slice(1))} · ${picks.map(pick => escapeHtml(pick.op.role)).join(' / ')}</p>
+        ${compositionReadHtml(notes, unit)}
+        <button id="copyComp" class="ghost-btn" type="button">Copy casting notes</button><span class="builder-feedback" id="copyFeedback" role="status"></span>
+        <p style="margin-top:14px;color:var(--muted);font-size:.8rem">Casting reads are editorial, based on the selected kits. Confirm tactical gear availability in the match.</p>
+      `;
+      document.getElementById('copyComp').addEventListener('click', async () => {
+        const text = compositionReadText(title, comp.mode, picks, notes, unit);
+        try {
+          await navigator.clipboard.writeText(text);
+          document.getElementById('copyFeedback').textContent = 'Copied';
+        } catch {
+          document.getElementById('copyFeedback').textContent = 'Select and copy the notes above.';
+        }
+      });
+    }
+
+    function saveComposition() {
+      try { localStorage.setItem('df-caster-team', JSON.stringify(comp)); }
+      catch (error) { console.warn('Team could not be saved:', error.message); }
+      renderComposition();
+    }
+
+    const emptySquad = (tag, color, id = newSquadId()) => ({id, tag, color, open:false, players:Array.from({length:3}, () => ({name:'', operator:''}))});
+    function readSquads() {
+      return savedSquads().map((item,index) => {
+        const color = /^#[0-9a-f]{6}$/i.test(item?.color) ? item.color : SQUAD_COLORS[index % SQUAD_COLORS.length];
+        const squad = emptySquad(safeText(item?.tag).slice(0,24), color, item?.id);
+        squad.open = item?.open === true;
+        squad.readOpen = item?.readOpen === true;
+        squad.players = squad.players.map((_, slot) => {
+          const player = item?.players?.[slot];
+          return {name:safeText(player?.name).slice(0,60), operator:player?.operator ? toOperatorSlug(player.operator) : ''};
+        });
+        return squad;
+      });
+    }
+    let squads = readSquads();
+    // Start in edit mode until at least one operator has been chosen.
+    let squadEditing = !squads.some(squad => squad.players.some(player => player.operator));
+
+    function saveSquads() {
+      try { localStorage.setItem(SQUAD_KEY, JSON.stringify(squads)); }
+      catch (error) { console.warn('Squads could not be saved:', error.message); }
+    }
+
+
+    function portraitImg(op, alt = '') {
+      const src = operatorImageCandidates(op)[0];
+      if (!src) return '';
+      const focus = op.imageUrl && PORTRAIT_FOCUS[op.imageKey];
+      const style = focus ? ` style="object-position:${focus[0]}% 0;transform-origin:50% ${focus[1]}%;transform:scale(${focus[2]})"` : '';
+      return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" decoding="async"${style} onload="this.style.visibility=''" onerror="retryPortrait(this)">${focus ? roleMark(op.role) : ''}`;
+    }
+
+
+    function squadFace(op, large = false) {
+      // The initials sit behind the portrait and show if it cannot load.
+      return `<span class="squad-face${large ? ' large' : ''}" title="${escapeHtml(op ? op.codename : 'No operator selected')}">${op ? escapeHtml(op.codename.slice(0,3).toUpperCase()) : '–'}${op ? portraitImg(op, op.codename) : ''}</span>`;
+    }
+
+    function operatorPick(key, id, attribute) {
+      const op = state.all.find(item => item.imageKey === key);
+      return `<button type="button" class="op-pick" id="${id}" ${attribute} aria-haspopup="dialog" style="${op ? escapeHtml(roleStyleVars(getRoleTheme(op.role))) : ''}">${squadFace(op)}<span><strong>${op ? escapeHtml(op.codename) : 'No operator yet'}</strong>${op ? `<small>${escapeHtml(op.role)}</small>` : ''}</span><span class="op-pick-action">${op ? 'Change' : 'Choose'}</span></button>`;
+    }
+
+    const picker = {el:document.getElementById('operatorPicker'), role:'All', current:'', done:null};
+
+    function renderPicker() {
+      const roles = ['All', ...new Set(state.all.map(op => op.role).filter(Boolean))];
+      if (!roles.includes(picker.role)) picker.role = 'All';
+      document.getElementById('pickerRoles').innerHTML = roles.map(role => `<button type="button" data-role="${escapeHtml(role)}" aria-pressed="${role === picker.role}">${escapeHtml(role)}</button>`).join('');
+      document.getElementById('pickerGrid').innerHTML = state.all.filter(op => picker.role === 'All' || op.role === picker.role).map(op => operatorTile(op, op.imageKey === picker.current)).join('');
+    }
+
+    function openPicker(title, current, done) {
+      Object.assign(picker, {role:'All', current, done});
+      document.getElementById('pickerTitle').textContent = `Choose an operator · ${title}`;
+      document.getElementById('pickerClear').hidden = !current;
+      renderPicker();
+      picker.el.showModal();
+    }
+
+    picker.el.addEventListener('click', event => {
+      const role = event.target.closest('[data-role]');
+      const tile = event.target.closest('.op-tile');
+      if (role) {
+        picker.role = role.dataset.role;
+        renderPicker();
+        [...document.querySelectorAll('#pickerRoles button')].find(button => button.dataset.role === picker.role).focus();
+      } else if (tile || event.target.id === 'pickerClear') {
+        picker.el.close();
+        picker.done(tile ? tile.dataset.key : '');
+      } else if (event.target === picker.el || event.target.id === 'pickerClose') picker.el.close();
+    });
+
+    function squadOperator(player, row, slot) {
+      const op = state.all.find(item => item.imageKey === player.operator);
+      const controls = squadEditing ? `
+        <label><span class="builder-label">Player ${slot+1}</span><input class="field" id="squadName-${row}-${slot}" data-squad-name="${slot}" maxlength="60" placeholder="Player name (optional)" value="${escapeHtml(player.name)}"></label>
+        ${operatorPick(player.operator, `squadOp-${row}-${slot}`, `data-squad-op="${slot}"`)}` : '';
+      if (!op) return `<div class="squad-op">${controls || '<p class="builder-label">No operator selected.</p>'}</div>`;
+      const job = COMP_PROFILES[op.imageKey]?.job;
+      return `<div class="squad-op" style="${escapeHtml(roleStyleVars(getRoleTheme(op.role)))}">${controls}
+        ${squadEditing ? (op.realName ? `<p class="builder-label">${escapeHtml(op.realName)}</p>` : '') : `<div class="squad-op-head">${squadFace(op, true)}<div>
+          <h3>${escapeHtml(op.codename)}</h3>
+          <p class="squad-role">${escapeHtml(op.role)}</p>
+          ${op.realName ? `<p>${escapeHtml(op.realName)}</p>` : ''}
+          ${player.name ? `<p>Played by ${escapeHtml(player.name)}</p>` : ''}
+        </div></div>`}
+        ${job ? `<p class="squad-job">${escapeHtml(job.charAt(0).toUpperCase() + job.slice(1))}.</p>` : ''}
+        <dl>
+          ${op.abilities.map((ability, index) => `<div class="skill-row">${skillIcon(op.imageKey, skillSlot(op.imageKey, op.abilities, index))}<div><dt><span>${escapeHtml(ability.type)}</span>${escapeHtml(ability.title)}</dt><dd>${escapeHtml(ability.desc)}</dd></div></div>`).join('')}
+          ${op.balanceNotes ? `<dt><span>Latest balance changes</span></dt><dd>${balanceHtml(op.balanceNotes)}</dd>` : ''}
+        </dl>
+      </div>`;
+    }
+
+    const squadRead = (squad, row) => compReadHtml(squad, squads, squad.readOpen, `squadRead-${row}`);
+
+    const hasOperators = squad => squad.players.some(player => player.operator);
+    let lastCleared = null;
+
+    // Removes operators only. Tags, colours and player names stay, and one Undo brings them back.
+    function clearOperators(list, label) {
+      lastCleared = {label, squads:list.filter(hasOperators).map(squad => ({squad, operators:squad.players.map(player => player.operator)}))};
+      lastCleared.squads.forEach(({squad}) => squad.players.forEach(player => { player.operator = ''; }));
+      saveSquads();
+      renderSquads();
+      document.getElementById('squadUndo').focus();
+    }
+
+    function updateSquadToggle() {
+      document.getElementById('squadToggle').textContent = squads.length && squads.every(squad => squad.open) ? 'Close all' : 'Open all';
+    }
+
+    function renderSquads() {
+      const focusId = document.activeElement?.id;
+      document.getElementById('squadEdit').textContent = squadEditing ? 'Done editing' : 'Edit squads';
+      document.getElementById('squadAdd').hidden = !squadEditing;
+      document.getElementById('squadClearAll').disabled = !squads.some(hasOperators);
+      document.getElementById('squadCleared').hidden = !lastCleared;
+      if (lastCleared) document.getElementById('squadCleared').firstElementChild.textContent = `${lastCleared.label} cleared.`;
+      document.getElementById('squadRows').innerHTML = squads.map((squad,row) => `
+        <details class="squad-row" data-row="${row}" style="--team:${squad.color}" ${squad.open ? 'open' : ''}>
+          <summary id="squadSummary-${row}"><span class="squad-no">${row+1}</span><span class="squad-tag">${escapeHtml(squad.tag || `Squad ${row+1}`)}</span>
+            <span class="squad-faces">${squad.players.map(player => squadFace(state.all.find(op => op.imageKey === player.operator))).join('')}</span>${hasOperators(squad) ? `<button type="button" class="squad-clear" id="squadClear-${row}" data-squad-clear aria-label="Clear ${escapeHtml(squad.tag || `Squad ${row+1}`)} operators">Clear</button>` : '<span></span>'}</summary>
+          <div class="squad-info">
+            ${squadEditing ? `<div class="squad-edit">
+              <label><span class="builder-label">Squad tag</span><input class="field" id="squadTag-${row}" data-squad-tag maxlength="24" value="${escapeHtml(squad.tag)}"></label>
+              <label><span class="builder-label">Colour</span><input type="color" id="squadColor-${row}" data-squad-color value="${squad.color}"></label>
+              <button class="ghost-btn" type="button" data-squad-remove>Remove squad</button>
+            </div>` : ''}
+            <div class="squad-read-slot">${squadRead(squad, row)}</div>
+            <div class="squad-ops">${squad.players.map((player,slot) => squadOperator(player,row,slot)).join('')}</div>
+          </div>
+        </details>`).join('');
+      updateSquadToggle();
+      if (focusId && focusId.startsWith('squad')) document.getElementById(focusId)?.focus();
+    }
+
+    const state = {
+      all: [],
+      filtered: [],
+      selectedId: null,
+      operatorImageCache: new Map(),
+      operatorBgImageCache: new Map(),
+      roleImageCache: new Map()
+    };
+
+    const els = {
+      preloader: document.getElementById('preloader'),
+      dbStatus: document.getElementById('dbStatus'),
+      searchInput: document.getElementById('searchInput'),
+      roleFilter: document.getElementById('roleFilter'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      resultsText: document.getElementById('resultsText'),
+      operatorList: document.getElementById('operatorList'),
+      detailRoot: document.getElementById('detailRoot')
+    };
+
+    function safeText(value) {
+      if (value === null || value === undefined) return '';
+      if (typeof value === 'string') return value.trim();
+      if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+      if (Array.isArray(value)) return value.map(safeText).filter(Boolean).join(', ');
+      if (typeof value === 'object') {
+        try { return JSON.stringify(value); } catch { return ''; }
+      }
+      return String(value);
+    }
+
+    function escapeHtml(value) {
+      return safeText(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normKey(key) {
+      return String(key || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function flattenRow(row) {
+      const merged = { ...(row || {}) };
+      const nestedCandidates = ['data', 'details', 'profile', 'payload', 'operator_data', 'operatordata'];
+      for (const key of nestedCandidates) {
+        if (row && row[key] && typeof row[key] === 'object' && !Array.isArray(row[key])) {
+          Object.assign(merged, row[key]);
+        }
+      }
+      return merged;
+    }
+
+    function getValue(row, candidateKeys) {
+      const flat = flattenRow(row);
+      const map = {};
+      for (const [key, value] of Object.entries(flat)) {
+        map[normKey(key)] = value;
+      }
+      for (const key of candidateKeys) {
+        const value = map[normKey(key)];
+        if (safeText(value)) return value;
+      }
+      return '';
+    }
+
+    function slugify(value) {
+      let slug = safeText(value).toLowerCase();
+      slug = slug.replace(/_/g, '-').replace(/\s+/g, '-');
+      slug = slug.replace(/[^a-z0-9-]/g, '');
+      slug = slug.replace(/-+/g, '-').replace(/^-|-$/g, '');
+      return slug;
+    }
+
+    function toOperatorSlug(value) {
+      const slug = slugify(value);
+      if (KNOWN_OPERATOR_SLUGS.includes(slug)) return slug;
+
+      const compact = slug.replace(/-/g, '');
+      const found = KNOWN_OPERATOR_SLUGS.find(item => item.replace(/-/g, '') === compact);
+      return found || slug;
+    }
+
+    function toRoleSlug(value) {
+      const slug = slugify(value);
+      if (KNOWN_ROLE_SLUGS.includes(slug)) return slug;
+      if (slug.includes('assault')) return 'assault';
+      if (slug.includes('support')) return 'support';
+      if (slug.includes('engineer')) return 'engineer';
+      if (slug.includes('recon')) return 'recon';
+      return slug;
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = String(hex || '').replace('#', '');
+      if (clean.length !== 6) return `rgba(0,255,200,${alpha})`;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getRoleTheme(role) {
+      const slug = toRoleSlug(role);
+
+      if (slug === 'assault') return { slug, color: '#ff3b63' };
+      if (slug === 'engineer') return { slug, color: '#efcc61' };
+      if (slug === 'recon') return { slug, color: '#21e6f5' };
+      if (slug === 'support') return { slug, color: '#23e28f' };
+
+      return { slug, color: '#00ffc8' };
+    }
+
+    function roleStyleVars(theme) {
+      return [
+        `--role-color:${theme.color}`,
+        `--role-bg:${hexToRgba(theme.color, 0.10)}`,
+        `--role-border:${hexToRgba(theme.color, 0.28)}`
+      ].join(';');
+    }
+
+    function roleValue(op) {
+      return op.role || 'Unknown';
+    }
+
+    function operatorImageCandidates(op) {
+      if (!op.imageKey) return [];
+      if (op.imageUrl) return [op.imageUrl];
+      return OPERATOR_IMAGE_BASES.map(base => `${base}/${op.imageKey}.png`);
+    }
+
+    function operatorBgImageCandidates(op) {
+      const availableBackgrounds = ['d-wolf', 'shepherd', 'luna', 'stinger', 'vyron', 'hackclaw', 'uluru', 'sineva', 'toxik'];
+      if (!availableBackgrounds.includes(op.imageKey)) return [];
+      return [
+        ...OPERATOR_BG_IMAGE_BASES.map(base => `${base}/${op.imageKey}_bg.jpg`),
+        ...OPERATOR_BG_IMAGE_BASES.map(base => `${base}/${op.imageKey}_bg.png`),
+        ...OPERATOR_BG_IMAGE_BASES.map(base => `${base}/${op.imageKey}_bg.webp`)
+      ];
+    }
+
+    function roleImageCandidates(role) {
+      const roleSlug = toRoleSlug(role);
+      if (!roleSlug) return [];
+      return ROLE_IMAGE_BASES.map(base => `${base}/${roleSlug}.png`);
+    }
+
+    function resolveOperatorImage(op) {
+      if (state.operatorImageCache.has(op.id)) {
+        return Promise.resolve(state.operatorImageCache.get(op.id));
+      }
+
+      const candidates = operatorImageCandidates(op);
+      let index = 0;
+
+      return new Promise(resolve => {
+        const tryNext = () => {
+          if (index >= candidates.length) {
+            state.operatorImageCache.set(op.id, '');
+            resolve('');
+            return;
+          }
+
+          const src = candidates[index++];
+          const img = new Image();
+
+          img.onload = () => {
+            state.operatorImageCache.set(op.id, src);
+            resolve(src);
+          };
+
+          img.onerror = tryNext;
+          img.src = src;
+        };
+
+        tryNext();
+      });
+    }
+
+    function resolveOperatorBgImage(op) {
+      if (state.operatorBgImageCache.has(op.id)) {
+        return Promise.resolve(state.operatorBgImageCache.get(op.id));
+      }
+
+      const candidates = operatorBgImageCandidates(op);
+      let index = 0;
+
+      return new Promise(resolve => {
+        const tryNext = () => {
+          if (index >= candidates.length) {
+            state.operatorBgImageCache.set(op.id, '');
+            resolve('');
+            return;
+          }
+
+          const src = candidates[index++];
+          const img = new Image();
+
+          img.onload = () => {
+            state.operatorBgImageCache.set(op.id, src);
+            resolve(src);
+          };
+
+          img.onerror = tryNext;
+          img.src = src;
+        };
+
+        tryNext();
+      });
+    }
+
+    function resolveRoleImage(role) {
+      const key = toRoleSlug(role);
+      if (state.roleImageCache.has(key)) {
+        return Promise.resolve(state.roleImageCache.get(key));
+      }
+
+      const candidates = roleImageCandidates(role);
+      let index = 0;
+
+      return new Promise(resolve => {
+        const tryNext = () => {
+          if (index >= candidates.length) {
+            state.roleImageCache.set(key, '');
+            resolve('');
+            return;
+          }
+
+          const src = candidates[index++];
+          const img = new Image();
+
+          img.onload = () => {
+            state.roleImageCache.set(key, src);
+            resolve(src);
+          };
+
+          img.onerror = tryNext;
+          img.src = src;
+        };
+
+        tryNext();
+      });
+    }
+
+    function normalizeAbility(type, title, desc) {
+      const cleanType = safeText(type);
+      const cleanTitle = safeText(title);
+      let cleanDesc = safeText(desc);
+
+      if ((cleanType === 'Gadget' || cleanType === 'Trait') && !cleanDesc) {
+        cleanDesc = PLACEHOLDER_TEXT;
+      }
+
+      if (!cleanTitle && !cleanDesc) return null;
+
+      return {
+        type: cleanType || 'Ability',
+        title: cleanTitle || (cleanType === 'Gadget' ? 'Pending Gadget' : cleanType === 'Trait' ? 'Pending Trait' : 'Ability'),
+        desc: cleanDesc || 'No description available.'
+      };
+    }
+
+    function buildAbilities(row) {
+      const flat = flattenRow(row);
+      const abilities = [];
+      const seen = new Set();
+
+      function pushAbility(type, title, desc) {
+        const item = normalizeAbility(type, title, desc);
+        if (!item) return;
+
+        const sig = `${item.type}|${item.title}|${item.desc}`.toLowerCase();
+        if (seen.has(sig)) return;
+        seen.add(sig);
+        abilities.push(item);
+      }
+
+      pushAbility(
+        'Tactical Gear',
+        getValue(flat, ['tactical_gear', 'tacticalgear', 'tactical_name', 'skill_1_name', 'skill1_name', 'ability_1_name']),
+        getValue(flat, ['tactical_gear_desc', 'tacticalgeardesc', 'tactical_desc', 'tactical_description', 'skill_1_desc', 'skill1desc', 'skill_1_description', 'skill1description', 'ability_1_desc', 'ability_1_description'])
+      );
+
+      pushAbility(
+        'Gadget',
+        getValue(flat, ['gadget_1', 'gadget1', 'gadget_one', 'skill_2_name', 'skill2_name', 'ability_2_name']),
+        getValue(flat, ['gadget_1_desc', 'gadget1desc', 'gadget_one_desc', 'gadget_1_description', 'gadget1description', 'skill_2_desc', 'skill2desc', 'skill_2_description', 'skill2description', 'ability_2_desc', 'ability_2_description'])
+      );
+
+      pushAbility(
+        'Gadget',
+        getValue(flat, ['gadget_2', 'gadget2', 'gadget_two', 'secondary_gadget', 'skill_3_name', 'skill3_name', 'ability_3_name']),
+        getValue(flat, ['gadget_2_desc', 'gadget2desc', 'gadget_two_desc', 'gadget_2_description', 'gadget2description', 'secondary_gadget_desc', 'secondary_gadget_description', 'skill_3_desc', 'skill3desc', 'skill_3_description', 'skill3description', 'ability_3_desc', 'ability_3_description'])
+      );
+
+      pushAbility(
+        'Trait',
+        getValue(flat, ['trait', 'trait_name', 'passive', 'passive_name', 'perk', 'perk_name']),
+        getValue(flat, ['trait_desc', 'trait_description', 'passive_desc', 'passive_description', 'perk_desc', 'perk_description'])
+      );
+
+      if (!abilities.some(item => item.type === 'Gadget')) {
+        pushAbility('Gadget', 'Pending Gadget', '');
+      }
+
+      if (!abilities.some(item => item.type === 'Trait')) {
+        pushAbility('Trait', 'Pending Trait', '');
+      }
+
+      return abilities;
+    }
+
+    function normalizeOperator(row, index = 0) {
+      const flat = flattenRow(row);
+
+      const codenameRaw = safeText(getValue(flat, ['operator', 'Operator', 'code_name', 'codename'])) || `operator-${index + 1}`;
+      const codename = codenameRaw;
+      const imageKey = toOperatorSlug(codenameRaw);
+
+      const realName = safeText(getValue(flat, ['name', 'real_name', 'realname', 'full_name', 'fullname']));
+      const role = safeText(getValue(flat, ['role', 'position', 'class', 'operator_role', 'operatorrole']));
+      const roleDesc = safeText(getValue(flat, [
+        'role_desc',
+        'role_description',
+        'position_desc',
+        'position_description',
+        'class_desc',
+        'class_description',
+        'roledetails',
+        'positiondetails'
+      ]));
+      const bio = safeText(getValue(flat, ['bio', 'description', 'overview', 'summary', 'lore']));
+      const faction = safeText(getValue(flat, ['faction', 'unit', 'team', 'organization']));
+      const origin = safeText(getValue(flat, ['origin', 'country', 'nationality', 'region']));
+      const id = safeText(getValue(flat, ['id', 'uuid', 'operator_id'])) || `${imageKey || codename}-${index}`;
+
+      return {
+        raw: flat,
+        id,
+        codename,
+        realName,
+        role,
+        roleDesc,
+        bio,
+        faction,
+        origin,
+        imageKey,
+        imageUrl: safeText(flat.image_url),
+        sourceUrl: safeText(flat.source_url),
+        referenceDate: safeText(flat.reference_date),
+        balanceNotes: String(flat.balance_notes || '').trim(),
+        balanceSource: safeText(flat.balance_source),
+        release: safeText(flat.release),
+        abilities: buildAbilities(flat)
+      };
+    }
+
+    function operatorSort(a, b) {
+      return a.codename.localeCompare(b.codename, undefined, { sensitivity: 'base' });
+    }
+
+    function populateRoleFilter() {
+      const roles = [...new Set(state.all.map(roleValue).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      els.roleFilter.innerHTML = `
+        <option value="all">All roles</option>
+        ${roles.map(role => `<option value="${escapeHtml(role)}">${escapeHtml(role)}</option>`).join('')}
+      `;
+    }
+
+    function applyFilters() {
+      const query = els.searchInput.value.trim().toLowerCase();
+      const role = els.roleFilter.value;
+
+      state.filtered = state.all.filter(op => {
+        const haystack = [
+          op.codename,
+          op.realName,
+          op.role,
+          op.roleDesc,
+          op.bio,
+          op.faction,
+          op.origin,
+          ...op.abilities.flatMap(item => [item.type, item.title, item.desc])
+        ].join(' ').toLowerCase();
+
+        const matchesSearch = !query || haystack.includes(query);
+        const matchesRole = role === 'all' || roleValue(op) === role;
+        return matchesSearch && matchesRole;
+      });
+
+      if (!state.filtered.some(op => op.id === state.selectedId)) {
+        state.selectedId = state.filtered[0]?.id || null;
+      }
+
+      els.resultsText.textContent = `${state.filtered.length} operator${state.filtered.length === 1 ? '' : 's'}`;
+    }
+
+    // One portrait tile, used by the Operators grid and the pop-up picker.
+    function operatorTile(op, active) {
+      return `<button type="button" class="op-tile${active ? ' active' : ''}" data-id="${escapeHtml(op.id)}" data-key="${escapeHtml(op.imageKey)}" aria-pressed="${active}" title="${escapeHtml(op.codename)} · ${escapeHtml(op.role)}" style="${escapeHtml(roleStyleVars(getRoleTheme(op.role)))}">
+        <span class="op-tile-img" aria-hidden="true">${escapeHtml(op.codename.slice(0,3).toUpperCase())}${portraitImg(op)}</span><span class="op-tile-name">${escapeHtml(op.codename)}</span></button>`;
+    }
+
+    let renderRevision = 0;
+
+    function renderOperatorList() {
+      const hadFocus = els.operatorList.contains(document.activeElement);
+      els.operatorList.innerHTML = state.filtered.length
+        ? state.filtered.map(op => operatorTile(op, op.id === state.selectedId)).join('')
+        : '<div class="empty-state">No operators matched your current filters.</div>';
+      if (hadFocus) els.operatorList.querySelector('.active')?.focus();
+    }
+
+    async function renderDetail(revision) {
+      const op =
+        state.filtered.find(item => item.id === state.selectedId) ||
+        state.all.find(item => item.id === state.selectedId) ||
+        state.filtered[0] ||
+        state.all[0];
+
+      if (!op) {
+        els.detailRoot.className = 'detail-root detail-empty';
+        els.detailRoot.textContent = 'No operator selected.';
+        return;
+      }
+
+      state.selectedId = op.id;
+
+      const bgImageSrc = await resolveOperatorBgImage(op);
+      const roleImageSrc = await resolveRoleImage(op.role);
+      if (revision !== renderRevision) return;
+      const roleTitle = op.role || 'Unknown';
+      const chips = [op.role, op.faction, op.origin, op.release].filter(Boolean);
+      const theme = getRoleTheme(op.role);
+      const roleDesc =
+        ROLE_ANALYSIS[theme.slug] ||
+        op.roleDesc ||
+        op.bio ||
+        'No role description available.';
+
+      els.detailRoot.className = 'detail-root';
+      els.detailRoot.innerHTML = `
+        <div class="detail-wrap" style="${escapeHtml(roleStyleVars(theme))}">
+          ${bgImageSrc ? `
+            <div class="detail-bg-art">
+              <img src="${escapeHtml(bgImageSrc)}" alt="">
+            </div>
+          ` : ''}
+
+          <div class="detail-header">
+            <div class="detail-thumb">
+              <div class="thumb-placeholder">${escapeHtml(op.codename)}</div>${portraitImg(op, op.codename)}
+            </div>
+
+            <div class="detail-title">
+              <h2>${escapeHtml(op.codename)}</h2>
+              ${op.realName ? `<div class="name">Name: ${escapeHtml(op.realName)}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="separator"></div>
+
+          ${chips.length ? `
+            <div class="mini-chip-row">
+              ${chips.map(chip => `<span class="mini-chip">${escapeHtml(chip)}</span>`).join('')}
+            </div>
+          ` : ''}
+
+          <div class="ability-grid">
+            ${op.abilities.map((item, index) => `<div class="skill-row">${skillIcon(op.imageKey, skillSlot(op.imageKey, op.abilities, index))}<div><div class="ability-title"><span>${escapeHtml(item.type)}</span>${escapeHtml(item.title)}</div><div class="ability-desc">${escapeHtml(item.desc)}</div></div></div>`).join('')}
+          </div>
+
+          <div class="info-block">
+            <div class="position-row">
+              <div class="position-icon">
+                ${roleImageSrc
+                  ? `<img src="${escapeHtml(roleImageSrc)}" alt="${escapeHtml(roleTitle)}">`
+                  : `<div class="position-fallback">${escapeHtml((roleTitle || '?').charAt(0))}</div>`}
+              </div>
+              <div>
+                <span class="position-label">Position</span>
+                <div class="position-title">${escapeHtml(roleTitle)}</div>
+                <div class="desc">${escapeHtml(roleDesc)}</div>
+              </div>
+            </div>
+          </div>
+
+          ${op.balanceNotes ? `
+            <div class="info-block">
+              <div class="ability-title">Latest balance changes</div>
+              <div class="ability-desc">${balanceHtml(op.balanceNotes)}</div>
+              <a href="${escapeHtml(op.balanceSource)}" target="_blank" rel="noopener noreferrer">Official patch notes</a>
+            </div>
+          ` : ''}
+
+          ${op.sourceUrl ? `
+            <div class="info-block">
+              <div class="ability-desc">Reference checked ${escapeHtml(op.referenceDate)}. Ability summaries cover core mechanics; mode-specific values appear above.</div>
+              <a href="${escapeHtml(op.sourceUrl)}" target="_blank" rel="noopener noreferrer">Official operator reference</a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function renderAll() {
+      const revision = ++renderRevision;
+      applyFilters();
+      renderOperatorList();
+      await renderDetail(revision);
+    }
+
+    function mergeOperatorReference(rows) {
+      const merged = new Map(rows.map((row, index) => {
+        const op = normalizeOperator(row, index);
+        return [toOperatorSlug(op.codename), op];
+      }));
+
+      for (const row of OPERATOR_REFERENCE) {
+        const reference = normalizeOperator(row);
+        const existing = merged.get(reference.imageKey);
+        // The checked reference is newer than the database, so its details win.
+        const op = existing ? {
+          ...existing,
+          sourceUrl: reference.sourceUrl,
+          referenceDate: reference.referenceDate,
+          balanceNotes: reference.balanceNotes,
+          balanceSource: reference.balanceSource,
+          imageUrl: reference.imageUrl || existing.imageUrl,
+          release: reference.release,
+          realName: reference.realName,
+          role: reference.role,
+          abilities: reference.abilities
+        } : reference;
+        merged.set(reference.imageKey, op);
+      }
+      return [...merged.values()].sort(operatorSort);
+    }
+
+    async function loadOperators() {
+      els.refreshBtn.disabled = true;
+      state.operatorImageCache.clear();
+      state.all = mergeOperatorReference([]);
+      state.selectedId = state.all.find(op => op.imageKey === (new URLSearchParams(location.search).get('op') || 'martelo'))?.id || state.all[0]?.id;
+      populateRoleFilter();
+      populateTeamBuilder();
+      renderSquads();
+      els.preloader.classList.add('hidden');
+      await renderAll();
+      els.dbStatus.textContent = 'Operators checked 18 Dec 2026 · checking database…';
+
+      try {
+        const response = await fetch(REST_URL, {
+          signal: AbortSignal.timeout(10000),
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Accept: 'application/json',
+            'Accept-Profile': 'public'
+          }
+        });
+        if (!response.ok) throw new Error(`Database returned ${response.status}`);
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error('Invalid operator response');
+
+        const selectedKey = state.all.find(op => op.id === state.selectedId)?.imageKey;
+        const selectedRole = els.roleFilter.value;
+        state.all = mergeOperatorReference(rows);
+        state.selectedId = state.all.find(op => op.imageKey === selectedKey)?.id || state.all[0]?.id;
+        populateRoleFilter();
+        populateTeamBuilder();
+        renderSquads();
+        if ([...els.roleFilter.options].some(option => option.value === selectedRole)) {
+          els.roleFilter.value = selectedRole;
+        }
+        await renderAll();
+        els.dbStatus.textContent = `Live database · checked 18 Dec 2026 · ${state.all.length} operators`;
+      } catch (error) {
+        console.warn('Using saved operator reference:', error.message);
+        els.dbStatus.textContent = 'Operators checked 18 Dec 2026';
+      } finally {
+        els.refreshBtn.disabled = false;
+      }
+    }
+
+    els.searchInput.addEventListener('input', () => renderAll());
+    els.roleFilter.addEventListener('change', () => renderAll());
+    els.refreshBtn.addEventListener('click', loadOperators);
+    els.operatorList.addEventListener('click', event => {
+      const tile = event.target.closest('.op-tile');
+      if (!tile) return;
+      state.selectedId = tile.dataset.id;
+      renderAll();
+    });
+
+    document.getElementById('compSize').addEventListener('change', event => {
+      comp.size = Number(event.target.value);
+      populateTeamBuilder();
+      saveComposition();
+    });
+    document.getElementById('builderPlayers').addEventListener('input', event => {
+      if (event.target.dataset.player !== undefined) {
+        comp.players[Number(event.target.dataset.player)].name = event.target.value;
+        saveComposition();
+      }
+    });
+    document.getElementById('builderPlayers').addEventListener('click', event => {
+      const button = event.target.closest('[data-operator]');
+      if (!button) return;
+      const player = comp.players[Number(button.dataset.operator)];
+      openPicker(player.name || `Player ${Number(button.dataset.operator) + 1}`, player.operator, key => {
+        player.operator = key;
+        saveComposition();
+        populateTeamBuilder();
+        document.getElementById(button.id).focus();
+      });
+    });
+    document.getElementById('compTeamName').addEventListener('input', event => {
+      comp.teamName = event.target.value;
+      saveComposition();
+    });
+    document.getElementById('compMode').addEventListener('change', event => {
+      comp.mode = event.target.value;
+      saveComposition();
+    });
+    const squadRows = document.getElementById('squadRows');
+    const squadOf = target => squads[Number(target.closest('.squad-row').dataset.row)];
+    squadRows.addEventListener('toggle', event => {
+      if (!event.target.isConnected) return;
+      if (event.target.matches('.comp-read')) squadOf(event.target).readOpen = event.target.open;
+      else squadOf(event.target).open = event.target.open;
+      updateSquadToggle();
+      saveSquads();
+    }, true);
+    squadRows.addEventListener('input', event => {
+      const target = event.target;
+      const squad = squadOf(target);
+      if (target.dataset.squadTag !== undefined) {
+        squad.tag = target.value;
+        target.closest('.squad-row').querySelector('.squad-tag').textContent = squad.tag || `Squad ${squads.indexOf(squad)+1}`;
+      } else if (target.dataset.squadColor !== undefined) {
+        squad.color = target.value;
+        target.closest('.squad-row').style.setProperty('--team', squad.color);
+      } else if (target.dataset.squadName !== undefined) {
+        squad.players[Number(target.dataset.squadName)].name = target.value;
+      } else return;
+      // Names and tags appear in the read, so keep it in step while typing.
+      if (target.dataset.squadColor === undefined) squadRows.querySelectorAll('.squad-read-slot').forEach((slot, row) => { slot.innerHTML = squadRead(squads[row], row); });
+      saveSquads();
+    });
+    squadRows.addEventListener('click', event => {
+      const clear = event.target.closest('[data-squad-clear]');
+      if (clear) {
+        event.preventDefault();
+        const squad = squadOf(clear);
+        clearOperators([squad], squad.tag || `Squad ${squads.indexOf(squad)+1}`);
+        return;
+      }
+      // The toggle event arrives late, so record the new state right away.
+      const summary = event.target.closest('summary');
+      if (summary) squadOf(summary)[summary.parentElement.matches('.comp-read') ? 'readOpen' : 'open'] = !summary.parentElement.open;
+      const copy = event.target.closest('[data-copy-read]');
+      if (copy) {
+        copyCompRead(copy, squadOf(copy), squads);
+        return;
+      }
+      const pick = event.target.closest('[data-squad-op]');
+      if (pick) {
+        const squad = squadOf(pick);
+        const slot = Number(pick.dataset.squadOp);
+        const player = squad.players[slot];
+        openPicker(`${squad.tag || 'Squad'} · ${player.name || `Player ${slot+1}`}`, player.operator, key => {
+          // Looked up again, in case the squads were refreshed while the picker was open.
+          const target = squads.find(item => item.id === squad.id);
+          if (!target) return;
+          target.players[slot].operator = key;
+          lastCleared = null;
+          saveSquads();
+          renderSquads();
+          document.getElementById(pick.id)?.focus();
+        });
+        return;
+      }
+      if (!event.target.closest('[data-squad-remove]')) return;
+      squads.splice(squads.indexOf(squadOf(event.target)), 1);
+      lastCleared = null;
+      saveSquads();
+      renderSquads();
+    });
+    document.getElementById('squadClearAll').addEventListener('click', () => clearOperators(squads, 'All operators'));
+    document.getElementById('squadUndo').addEventListener('click', () => {
+      lastCleared?.squads.forEach(({squad, operators}) => squad.players.forEach((player, slot) => { player.operator = operators[slot]; }));
+      lastCleared = null;
+      saveSquads();
+      renderSquads();
+      document.getElementById('squadClearAll').focus();
+    });
+    document.getElementById('squadEdit').addEventListener('click', () => { squadEditing = !squadEditing; renderSquads(); });
+    document.getElementById('squadToggle').addEventListener('click', () => {
+      const open = !squads.every(squad => squad.open);
+      squads.forEach(squad => { squad.open = open; });
+      saveSquads();
+      renderSquads();
+    });
+    document.getElementById('squadAdd').addEventListener('click', () => {
+      const squad = emptySquad('', SQUAD_COLORS[squads.length % SQUAD_COLORS.length]);
+      squad.open = true;
+      squads.push(squad);
+      saveSquads();
+      renderSquads();
+      document.getElementById(`squadTag-${squads.length-1}`).focus();
+    });
+    // Changes made on the Match board or plotter in another window show up here straight away.
+    window.addEventListener('storage', event => {
+      if (event.key !== SQUAD_KEY) return;
+      const active = document.activeElement;
+      const caret = active?.matches?.('input.field') ? [active.selectionStart, active.selectionEnd] : null;
+      squads = readSquads();
+      lastCleared = null;
+      renderSquads();
+      const again = active?.id && squadRows.contains(document.getElementById(active.id)) && document.getElementById(active.id);
+      if (again) { again.focus(); if (caret) again.setSelectionRange(...caret); }
+    });
+    window.addEventListener('hashchange', setBuilderView);
+    setBuilderView();
+
+    window.addEventListener('load', loadOperators);
+  </script>
+</body>
+</html>
